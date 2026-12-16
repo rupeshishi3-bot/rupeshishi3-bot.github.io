@@ -1,7 +1,6 @@
 {
-  "name": "Rupesh Bhagwan Ishi - AI-Assisted Website Builder & Digital Product Creator",
-  "description": "Portfolio of Rupesh Bhagwan Ishi: AI-Assisted Website Builder & Digital Product Creator showcasing 10 genuine web projects, edge architectures, and verified skills.",
-  "capabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "name": "Rupesh Bhagwan Ishi - Animated Character Portfolio",
+  "description": "Cinematic animated character portfolio of Rupesh Bhagwan Ishi, AI Web Developer & Digital Architect.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
 }

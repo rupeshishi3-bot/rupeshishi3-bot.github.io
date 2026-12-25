@@ -11,7 +11,7 @@ window.PORTFOLIO = {
   tagline: "A portfolio in free fall",
 
   startAltitude: 3800,   // metres shown at the top of the page
-  deployAltitude: 1400,  // metres at which the parachute opens
+  deployAltitude: 1450,  // metres at which the parachute spring-deploys
 
   email: "ishibhagwan@gmail.com",
   altEmail: "rupeshishi3@gmail.com",

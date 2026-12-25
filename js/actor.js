@@ -1,19 +1,21 @@
 /* ==========================================================================
-   actor.js — hand-built inline SVG for the free-falling character.
-   viewBox: -180 -430 360 630.  The point (0, 0) sits on the chest, y grows down.
-   Returns references so main.js can animate the parachute and body bob.
+   actor.js — hand-built inline SVG for the compact developer-skydiver.
+   viewBox: -58 -70 116 132.  The point (0, 0) sits on the chest, y grows down.
+   Shared by the fixed flying character, the landing stage and the ground
+   runner so every hand-off shows the exact same illustration.
    ========================================================================== */
 (function () {
   'use strict';
 
   const C = (window.PORTFOLIO && window.PORTFOLIO.character) || {};
+  const OUT = C.outline || '#1b1f2a';
 
   const limb = (d, w, color) => `
-    <path d="${d}" fill="none" stroke="${C.outline || '#1b1f2a'}" stroke-width="${w + 9}" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="${OUT}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   // opts: { uid, noChute, viewBox } — uid keeps gradient/clip ids unique when the
-  // same character is drawn twice (once in the sky, once on the landing stage).
+  // same character is drawn in several places.
   function build(svg, opts) {
     if (!svg) return null;
     const o = opts || {};
@@ -31,135 +33,150 @@
           <stop offset="0" stop-color="#fffdf8"/>
           <stop offset="1" stop-color="#ffe3c4"/>
         </linearGradient>
-        <linearGradient id="${id('g-laptop')}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#c3d4ea"/>
-          <stop offset="1" stop-color="#8ba2c2"/>
+        <linearGradient id="${id('g-mug')}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fffdf6"/>
+          <stop offset="1" stop-color="#ffe9cf"/>
         </linearGradient>
         <clipPath id="${id('chute-clip')}">
-          <path d="M-152 -296 C -140 -404 140 -404 152 -296 Q 129 -279 106 -296 Q 83 -277 58 -296 Q 30 -277 0 -296 Q -30 -277 -58 -296 Q -83 -277 -106 -296 Q -129 -279 -152 -296 Z"/>
+          <path d="M-60 -86 C -58 -126 58 -126 60 -86 Q 50 -77 39 -86 Q 29 -76 18 -86 Q 9 -78 0 -86 Q -9 -78 -18 -86 Q -29 -76 -39 -86 Q -50 -77 -60 -86 Z"/>
         </clipPath>
       </defs>
 
       <!-- ===================== PARACHUTE (scaled in by JS) ===================== -->
-      ${o.noChute ? '' : `<g id="chute" class="chute" opacity="0">
-        <path d="M-148 -300 L-48 -136 M148 -300 L48 -136 M-58 -292 L-30 -138 M58 -292 L30 -138"
-              fill="none" stroke="#e9f1ff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/>
-        <path d="M-152 -296 C -140 -404 140 -404 152 -296 Q 129 -279 106 -296 Q 83 -277 58 -296 Q 30 -277 0 -296 Q -30 -277 -58 -296 Q -83 -277 -106 -296 Q -129 -279 -152 -296 Z"
+      ${o.noChute ? '' : `<g class="chute" opacity="0">
+        <path d="M-10 -45 L-56 -86 M10 -45 L56 -86 M-10 -45 L-24 -89 M10 -45 L24 -89"
+              fill="none" stroke="#eaf4ff" stroke-width="1.9" stroke-linecap="round" opacity=".95"/>
+        <path d="M-60 -86 C -58 -126 58 -126 60 -86 Q 50 -77 39 -86 Q 29 -76 18 -86 Q 9 -78 0 -86 Q -9 -78 -18 -86 Q -29 -76 -39 -86 Q -50 -77 -60 -86 Z"
               fill="url(#${id('g-chute')})"/>
         <g clip-path="url(#${id('chute-clip')})" fill="none">
-          <path d="M0 -420 C -4 -370 -6 -330 -6 -288" stroke="#ff5a2b" stroke-width="34"/>
-          <path d="M-48 -412 C -60 -366 -72 -326 -82 -286" stroke="#ffcf3f" stroke-width="20"/>
-          <path d="M48 -412 C 60 -366 72 -326 82 -286" stroke="#ffcf3f" stroke-width="20"/>
-          <path d="M-100 -392 C -118 -352 -132 -320 -142 -288" stroke="#5fa8ff" stroke-width="13"/>
-          <path d="M100 -392 C 118 -352 132 -320 142 -288" stroke="#5fa8ff" stroke-width="13"/>
+          <path d="M0 -128 C -1 -110 -1 -97 0 -84" stroke="#ff5a2b" stroke-width="11"/>
+          <path d="M-24 -124 C -27 -110 -30 -97 -33 -84" stroke="#ffcf3f" stroke-width="7"/>
+          <path d="M24 -124 C 27 -110 30 -97 33 -84" stroke="#ffcf3f" stroke-width="7"/>
+          <path d="M-44 -112 C -48 -101 -51 -94 -54 -85" stroke="#5fa8ff" stroke-width="5"/>
+          <path d="M44 -112 C 48 -101 51 -94 54 -85" stroke="#5fa8ff" stroke-width="5"/>
         </g>
-        <path d="M-152 -296 C -140 -404 140 -404 152 -296 Q 129 -279 106 -296 Q 83 -277 58 -296 Q 30 -277 0 -296 Q -30 -277 -58 -296 Q -83 -277 -106 -296 Q -129 -279 -152 -296 Z"
-              fill="none" stroke="#1b1f2a" stroke-width="5.5" stroke-linejoin="round"/>
-        <circle cx="0" cy="-410" r="7" fill="#ffcf3f" stroke="#1b1f2a" stroke-width="4"/>
+        <path d="M-60 -86 C -58 -126 58 -126 60 -86 Q 50 -77 39 -86 Q 29 -76 18 -86 Q 9 -78 0 -86 Q -9 -78 -18 -86 Q -29 -76 -39 -86 Q -50 -77 -60 -86 Z"
+              fill="none" stroke="${OUT}" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="0" cy="-123" r="2.8" fill="#ffcf3f" stroke="${OUT}" stroke-width="2"/>
       </g>`}
 
-      <!-- ===================== BODY ===================== -->
-      <g id="actorBodyG" class="actor-body-g">
+      <!-- ===================== CHARACTER ===================== -->
+      <g class="actor-body-g">
         <!-- backpack behind the torso -->
-        <rect x="-62" y="-132" width="124" height="86" rx="26" fill="#162a46" stroke="#1b1f2a" stroke-width="5"/>
-        <rect x="-70" y="-96" width="18" height="34" rx="8" fill="#24446e" stroke="#1b1f2a" stroke-width="4"/>
+        <rect x="-23" y="-19" width="46" height="45" rx="13" fill="${C.pack || '#162a46'}" stroke="${OUT}" stroke-width="3.2"/>
+        <path d="M-8 -19 C -8 -26 8 -26 8 -19" fill="none" stroke="${OUT}" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="-28" y="1" width="10" height="19" rx="4" fill="${C.packLight || '#24446e'}" stroke="${OUT}" stroke-width="2.6"/>
+        <path d="M-22 -8 H22" stroke="#3b5f93" stroke-width="2" stroke-linecap="round" opacity=".7"/>
 
-        <!-- legs (thick outlined tubes) -->
-        ${limb('M-18 30 C -44 42 -68 58 -72 72 C -78 90 -64 108 -48 140', 36, C.pants || '#2b3242')}
-        ${limb('M18 30 C 44 40 66 48 74 62 C 84 82 88 104 94 126', 36, C.pants || '#2b3242')}
-        <!-- trouser cuffs -->
-        <path d="M-66 128 L-36 118" stroke="#1f2533" stroke-width="8" stroke-linecap="round" opacity=".65"/>
-        <path d="M78 114 L106 106" stroke="#1f2533" stroke-width="8" stroke-linecap="round" opacity=".65"/>
-        <!-- shoes -->
-        <g transform="translate(-50 152) rotate(24)">
-          <rect x="-36" y="-16" width="72" height="32" rx="15" fill="#f7f4ee" stroke="#1b1f2a" stroke-width="5"/>
-          <path d="M-30 8 H30" stroke="#ff5a2b" stroke-width="5" stroke-linecap="round"/>
-          <path d="M-12 -9 V 2 M2 -9 V 2 M16 -9 V 2" stroke="#1b1f2a" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
-        </g>
-        <g transform="translate(108 140) rotate(-34)">
-          <rect x="-36" y="-16" width="72" height="32" rx="15" fill="#f7f4ee" stroke="#1b1f2a" stroke-width="5"/>
-          <path d="M-30 8 H30" stroke="#ff5a2b" stroke-width="5" stroke-linecap="round"/>
-          <path d="M-12 -9 V 2 M2 -9 V 2 M16 -9 V 2" stroke="#1b1f2a" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
+        <!-- flowing scarf tails, behind the body -->
+        <g class="scarf">
+          <path class="scarf-tail scarf-tail--1" d="M-8 -35 C -20 -39 -31 -47 -48 -45 C -43 -40 -41 -35 -46 -28 C -34 -32 -21 -31 -9 -29 Z"
+                fill="#ffcf3f" stroke="${OUT}" stroke-width="2.7" stroke-linejoin="round"/>
+          <path class="scarf-tail scarf-tail--2" d="M-8 -31 C -21 -27 -33 -19 -46 -19 C -40 -14 -38 -9 -42 -3 C -30 -10 -18 -19 -6 -27 Z"
+                fill="#ffb21f" stroke="${OUT}" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M-34 -42 C -38 -39 -39 -35 -42 -32" fill="none" stroke="#fff3c9" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
         </g>
 
-        <!-- hood behind neck -->
-        <ellipse cx="0" cy="-134" rx="44" ry="21" fill="#d8431b" stroke="#1b1f2a" stroke-width="5"/>
+        <!-- legs + sneakers -->
+        <g class="leg leg--l">
+          ${limb('M-9 22 C -13 32 -16 40 -17 48', 10.5, C.pants || '#2b3242')}
+          <path d="M-21 45 L-13 45" stroke="${C.pantsShade || '#1f2533'}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+          <g transform="translate(-16 54) rotate(7)">
+            <rect x="-12" y="-6.5" width="24" height="13" rx="5.5" fill="${C.shoes || '#f7f4ee'}" stroke="${OUT}" stroke-width="2.8"/>
+            <path d="M-10 3.4 H10" stroke="#ff5a2b" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M-4 -3.5 V 1 M1 -3.5 V 1 M6 -3.5 V 1" stroke="${OUT}" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>
+          </g>
+        </g>
+        <g class="leg leg--r">
+          ${limb('M9 22 C 13 31 17 39 20 47', 10.5, C.pants || '#2b3242')}
+          <path d="M16 44 L24 43" stroke="${C.pantsShade || '#1f2533'}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+          <g transform="translate(21 53) rotate(-8)">
+            <rect x="-12" y="-6.5" width="24" height="13" rx="5.5" fill="${C.shoes || '#f7f4ee'}" stroke="${OUT}" stroke-width="2.8"/>
+            <path d="M-10 3.4 H10" stroke="#ff5a2b" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M-4 -3.5 V 1 M1 -3.5 V 1 M6 -3.5 V 1" stroke="${OUT}" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>
+          </g>
+        </g>
 
-        <!-- hoodie torso -->
-        <path d="M-48 -128 C -56 -72 -52 -12 -40 34 C -24 50 24 50 40 34 C 52 -12 56 -72 48 -128 C 26 -146 -26 -146 -48 -128 Z"
-              fill="url(#g-hoodie-${U})" stroke="#1b1f2a" stroke-width="5.5" stroke-linejoin="round"/>
-        <!-- hem -->
-        <path d="M-41 28 C -20 42 20 42 41 28" fill="none" stroke="#c93a14" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-        <!-- kangaroo pocket -->
-        <path d="M-30 2 C -12 12 12 12 30 2 L 34 28 C 14 40 -14 40 -34 28 Z" fill="#e04a20" opacity=".85"/>
-        <path d="M-30 2 C -12 12 12 12 30 2" fill="none" stroke="#c93a14" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <!-- hoodie -->
+        <ellipse cx="0" cy="-26" rx="14" ry="6.5" fill="${C.hoodieShade || '#d8431b'}" stroke="${OUT}" stroke-width="2.8"/>
+        <path d="M-16 -24 C -20 -10 -19 8 -14 26 C -5 31 5 31 14 26 C 19 8 20 -10 16 -24 C 9 -29 -9 -29 -16 -24 Z"
+              fill="url(#${id('g-hoodie')})" stroke="${OUT}" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M-14.5 24 C -5 29 5 29 14.5 24" fill="none" stroke="#c93a14" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M-10 6 C -4 9 4 9 10 6 L 11 22 C 4 26 -4 26 -11 22 Z" fill="#e04a20" opacity=".85"/>
+        <path d="M0 -22 V 25" stroke="#c93a14" stroke-width="1.5" opacity=".55"/>
         <!-- backpack straps -->
-        <path d="M-30 -126 C -46 -98 -46 -74 -35 -52 M30 -126 C 46 -98 46 -74 35 -52"
-              fill="none" stroke="#162a46" stroke-width="10" stroke-linecap="round"/>
-        <path d="M-30 -126 C -46 -98 -46 -74 -35 -52 M30 -126 C 46 -98 46 -74 35 -52"
-              fill="none" stroke="#3b5f93" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M-11 -24 C -18 -12 -17 0 -12 10 M11 -24 C 18 -12 17 0 12 10"
+              fill="none" stroke="${C.strap || '#0f1c2e'}" stroke-width="4.6" stroke-linecap="round"/>
+        <path d="M-11 -24 C -18 -12 -17 0 -12 10 M11 -24 C 18 -12 17 0 12 10"
+              fill="none" stroke="#3b5f93" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
         <!-- drawstrings -->
-        <path d="M-13 -114 V -88 M13 -114 V -88" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="-13" cy="-85" r="4.5" fill="#fff6e2" stroke="#1b1f2a" stroke-width="3"/>
-        <circle cx="13" cy="-85" r="4.5" fill="#fff6e2" stroke="#1b1f2a" stroke-width="3"/>
+        <path d="M-5 -24 V -12 M5 -24 V -12" stroke="#fff6e2" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="-5" cy="-10.5" r="2" fill="#fff6e2" stroke="${OUT}" stroke-width="1.4"/>
+        <circle cx="5" cy="-10.5" r="2" fill="#fff6e2" stroke="${OUT}" stroke-width="1.4"/>
 
-        <!-- left arm raised, holding the coffee mug -->
-        ${limb('M-42 -104 C -70 -116 -92 -130 -92 -136 C -92 -148 -88 -160 -86 -172', 32, '#ff6a3a')}
-        <rect x="-104" y="-189" width="34" height="17" rx="8" fill="#d8431b" stroke="#1b1f2a" stroke-width="5" transform="rotate(6 -87 -180)"/>
-        <circle cx="-88" cy="-197" r="15" fill="#e8a87c" stroke="#1b1f2a" stroke-width="5"/>
-        <!-- mug -->
-        <g id="mug">
-          <path d="M-64 -232 C -42 -232 -42 -202 -64 -202" fill="none" stroke="#1b1f2a" stroke-width="11" stroke-linecap="round"/>
-          <path d="M-64 -231 C -47 -230 -47 -204 -64 -204" fill="none" stroke="#fff6e2" stroke-width="4" stroke-linecap="round"/>
-          <rect x="-111" y="-242" width="44" height="48" rx="11" fill="#fff6e2" stroke="#1b1f2a" stroke-width="5.5"/>
-          <path d="M-110 -222 H-68" stroke="#ff5a2b" stroke-width="15"/>
-          <path d="M-111 -211 C -99 -206 -88 -206 -67 -211" fill="none" stroke="#1b1f2a" stroke-width="4" opacity=".25"/>
-          <ellipse cx="-89" cy="-242" rx="22" ry="6.5" fill="#7a4a2b" stroke="#1b1f2a" stroke-width="4.5"/>
-          <ellipse cx="-95" cy="-243" rx="8" ry="2" fill="#b07a52" opacity=".8"/>
-          <text x="-88" y="-206" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#1b1f2a">&lt;/&gt;</text>
-        </g>
-        <!-- steam -->
-        <path class="steam" d="M-100 -254 c -7 -9 7 -15 0 -25"/>
-        <path class="steam steam--2" d="M-88 -258 c -7 -10 7 -17 0 -28"/>
-        <path class="steam steam--3" d="M-76 -254 c -7 -9 7 -15 0 -25"/>
+        <!-- scarf wrapped around the neck -->
+        <path d="M-14 -35 C -7 -30 7 -30 14 -35 L 15 -28 C 7 -23 -7 -23 -15 -28 Z"
+              fill="#ffcf3f" stroke="${OUT}" stroke-width="2.7" stroke-linejoin="round"/>
+        <circle cx="-10" cy="-29" r="3.6" fill="#ffb21f" stroke="${OUT}" stroke-width="2.2"/>
 
-        <!-- right arm, holding the laptop -->
-        ${limb('M42 -104 C 66 -100 86 -92 94 -92 C 102 -92 104 -106 100 -120', 32, '#ff6a3a')}
-        <circle cx="101" cy="-124" r="15" fill="#e8a87c" stroke="#1b1f2a" stroke-width="5"/>
-        <g transform="translate(112 -146) rotate(-9)">
-          <path d="M-42 26 L 70 26 L 86 50 L -58 50 Z" fill="#7d93b3" stroke="#1b1f2a" stroke-width="5.5" stroke-linejoin="round"/>
-          <rect x="-28" y="-48" width="92" height="66" rx="9" fill="url(#g-laptop-${U})" stroke="#1b1f2a" stroke-width="5.5"/>
-          <rect x="-17" y="-37" width="70" height="44" rx="4" fill="#233150" opacity=".92"/>
-          <text x="18" y="-9" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="22" font-weight="700" fill="#ffb38f">&lt;/&gt;</text>
-          <path d="M48 -38 l8 0 -8 8 0 -8 8 0" fill="#ffcf3f" opacity=".9"/>
-          <circle cx="-28" cy="-48" r="4" fill="#ffcf3f" stroke="#1b1f2a" stroke-width="2.5"/>
+        <!-- left arm raised, holding the coffee mug securely -->
+        <g class="arm arm--mug">
+          ${limb('M-13 -18 C -22 -22 -27 -28 -30 -38', 9.5, '#ff6a3a')}
+          <rect x="-35" y="-39.5" width="10" height="5" rx="2.4" fill="${C.hoodieShade || '#d8431b'}" stroke="${OUT}" stroke-width="2" transform="rotate(-14 -30 -37)"/>
+          <circle cx="-31.5" cy="-42" r="5.2" fill="${C.skin || '#e8a87c'}" stroke="${OUT}" stroke-width="2.6"/>
+          <!-- mug -->
+          <g class="mug">
+            <path d="M-38 -50 C -47 -50 -47 -41 -38 -41" fill="none" stroke="${OUT}" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M-38 -50 C -44 -50 -44 -41 -38 -41" fill="none" stroke="#fff6e2" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="-44" y="-58" width="21" height="21" rx="5" fill="url(#${id('g-mug')})" stroke="${OUT}" stroke-width="2.9"/>
+            <path d="M-43.5 -51 H-23.5" stroke="#ff5a2b" stroke-width="5"/>
+            <text x="-33.5" y="-42.8" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="5.4" font-weight="700" fill="${OUT}">&lt;/&gt;</text>
+            <ellipse cx="-33.5" cy="-58" rx="10" ry="2.8" fill="${C.coffee || '#7a4a2b'}" stroke="${OUT}" stroke-width="2.2"/>
+            <ellipse cx="-36" cy="-58.4" rx="3.6" ry=".8" fill="#b07a52" opacity=".8"/>
+          </g>
+          <!-- steam -->
+          <path class="steam" d="M-39 -63 c -2.4 -3 2.4 -5 0 -8.4"/>
+          <path class="steam steam--2" d="M-33.5 -65 c -2.4 -3.2 2.4 -5.4 0 -9"/>
+          <path class="steam steam--3" d="M-28 -63 c -2.4 -3 2.4 -5 0 -8.4"/>
         </g>
-        <rect x="92" y="-134" width="21" height="14" rx="6" fill="#ff6a3a" stroke="#1b1f2a" stroke-width="4.5" transform="rotate(-12 102 -127)"/>
+
+        <!-- right arm stretched out for balance -->
+        <g class="arm arm--free">
+          ${limb('M13 -18 C 23 -20 30 -14 36 -17', 9.5, '#ff6a3a')}
+          <rect x="33" y="-22.5" width="9" height="5" rx="2.4" fill="${C.hoodieShade || '#d8431b'}" stroke="${OUT}" stroke-width="2" transform="rotate(18 37 -19)"/>
+          <circle cx="39.5" cy="-18.5" r="5.2" fill="${C.skin || '#e8a87c'}" stroke="${OUT}" stroke-width="2.6"/>
+          <path d="M42 -21 L45 -22.6 M43 -18 L46.2 -18.4" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
 
         <!-- neck + head -->
-        <rect x="-14" y="-152" width="28" height="24" rx="11" fill="#c9835a" stroke="#1b1f2a" stroke-width="5"/>
-        <g transform="translate(0 -196)">
-          <circle cx="-43" cy="4" r="10" fill="#e8a87c" stroke="#1b1f2a" stroke-width="5"/>
-          <circle cx="43" cy="4" r="10" fill="#e8a87c" stroke="#1b1f2a" stroke-width="5"/>
-          <ellipse cx="0" cy="0" rx="43" ry="46" fill="#e8a87c" stroke="#1b1f2a" stroke-width="5.5"/>
-          <!-- hair -->
-          <path d="M-44 -6 C -50 -42 -26 -60 2 -58 C 32 -58 52 -38 44 -4 C 38 -24 26 -32 9 -32 C -4 -22 -22 -22 -32 -14 C -37 -10 -41 -8 -44 -6 Z"
-                fill="#16181d" stroke="#1b1f2a" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M-8 -52 C 2 -44 6 -36 6 -30" fill="none" stroke="#3a3f4d" stroke-width="4" stroke-linecap="round" opacity=".9"/>
-          <!-- glasses -->
-          <circle cx="-17" cy="5" r="13.5" fill="rgba(255,255,255,.2)" stroke="#1b1f2a" stroke-width="4.5"/>
-          <circle cx="17" cy="5" r="13.5" fill="rgba(255,255,255,.2)" stroke="#1b1f2a" stroke-width="4.5"/>
-          <path d="M-4 4 H4 M-30 2 L-42 0 M30 2 L42 0" fill="none" stroke="#1b1f2a" stroke-width="4.5" stroke-linecap="round"/>
-          <g class="eye"><ellipse cx="-17" cy="5" rx="4" ry="5.5" fill="#14161a"/></g>
-          <g class="eye"><ellipse cx="17" cy="5" rx="4" ry="5.5" fill="#14161a"/></g>
-          <circle cx="-25" cy="2" r="1.8" fill="#fff"/><circle cx="9" cy="2" r="1.8" fill="#fff"/>
+        <rect x="-5.5" y="-33" width="11" height="9" rx="4" fill="${C.skinShade || '#c9835a'}" stroke="${OUT}" stroke-width="2.6"/>
+        <g class="head" transform="translate(0 -43)">
+          <circle cx="-17" cy="1" r="4.6" fill="${C.skin || '#e8a87c'}" stroke="${OUT}" stroke-width="2.6"/>
+          <circle cx="17" cy="1" r="4.6" fill="${C.skin || '#e8a87c'}" stroke="${OUT}" stroke-width="2.6"/>
+          <ellipse cx="0" cy="0" rx="16.5" ry="17" fill="${C.skin || '#e8a87c'}" stroke="${OUT}" stroke-width="3"/>
+          <!-- stylised hair -->
+          <path d="M-16.5 -4 C -18 -17 -9 -22.5 0 -22.5 C 10 -22.5 18 -16 16.5 -4 C 13 -11 8 -13 3 -13 C -1 -9 -7 -9 -11 -6 C -13 -5 -15 -4 -16.5 -4 Z"
+                fill="${C.hair || '#16181d'}" stroke="${OUT}" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M-2 -22 C 0 -26 5 -25.5 6 -22" fill="none" stroke="${C.hair || '#16181d'}" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M-8 -18 C -3 -16 2 -15 6 -12" fill="none" stroke="#3a3f4d" stroke-width="1.9" stroke-linecap="round" opacity=".9"/>
           <!-- brows -->
-          <path d="M-29 -14 q 11 -6 22 -1 M8 -15 q 11 -5 21 1" fill="none" stroke="#16181d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-12 -7.5 q 4 -2 8 -.5 M4 -8 q 4 -1.5 8 .5" fill="none" stroke="${C.hair || '#16181d'}" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- aviator tech goggles -->
+          <path d="M-16 -2 C -19 -1 -19 1.5 -16 2.5 M16 -2 C 19 -1 19 1.5 16 2.5" fill="none" stroke="${OUT}" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="-14.5" y="-5.6" width="12.5" height="10.4" rx="4.6" fill="rgba(142, 224, 255, .38)" stroke="${OUT}" stroke-width="2.7"/>
+          <rect x="2" y="-5.6" width="12.5" height="10.4" rx="4.6" fill="rgba(142, 224, 255, .38)" stroke="${OUT}" stroke-width="2.7"/>
+          <path d="M-2 -1 H2" stroke="${OUT}" stroke-width="2.7" stroke-linecap="round"/>
+          <path d="M-14.5 -3.6 H-2 M2 -3.6 H14.5" stroke="#ffb02e" stroke-width="1.6" stroke-linecap="round" opacity=".95"/>
+          <circle cx="-8.2" cy="0.2" r="2.1" fill="${C.ink || '#14161a'}"/>
+          <circle cx="8.2" cy="0.2" r="2.1" fill="${C.ink || '#14161a'}"/>
+          <circle cx="-9" cy="-0.7" r=".7" fill="#fff"/>
+          <circle cx="7.4" cy="-0.7" r=".7" fill="#fff"/>
+          <path d="M-11.6 -2.6 l 2.6 -1.2 M4.6 -2.6 l 2.6 -1.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
           <!-- cheeks, nose, smile -->
-          <ellipse cx="-30" cy="22" rx="7" ry="4.5" fill="#f08a6c" opacity=".55"/>
-          <ellipse cx="30" cy="22" rx="7" ry="4.5" fill="#f08a6c" opacity=".55"/>
-          <path d="M-3 15 q 3 4 0 6" fill="none" stroke="#c9835a" stroke-width="4" stroke-linecap="round"/>
-          <path d="M-11 27 Q 0 37 12 26" fill="none" stroke="#1b1f2a" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="-11" cy="7.6" rx="3.2" ry="2" fill="${C.blush || '#f08a6c'}" opacity=".55"/>
+          <ellipse cx="11" cy="7.6" rx="3.2" ry="2" fill="${C.blush || '#f08a6c'}" opacity=".55"/>
+          <path d="M-1 5.4 q 1.2 1.6 0 2.6" fill="none" stroke="${C.skinShade || '#c9835a'}" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M-4.4 10.4 Q 0 14 4.6 10.2" fill="none" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
         </g>
       </g>
     `;

@@ -202,7 +202,7 @@ ul, ol { padding: 0; list-style: none; }
    Fixed HUD — brand / nav / live altitude badge
    ========================================================================== */
 .hud {
-  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60;
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50;
   width: min(1320px, calc(100% - 24px));
   display: flex; align-items: center; gap: 10px;
   padding: 7px 8px 7px 10px; border-radius: 999px;
@@ -264,7 +264,7 @@ body:not(.is-dark) .hud__alt-ico i { background: var(--accent); box-shadow: 0 0 
 
 /* Vertical altimeter rail */
 .alt {
-  position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 55;
+  position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 45;
   display: flex; flex-direction: column; align-items: center; gap: 9px;
   font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .04em;
   color: #eaf3ff; transition: color .5s, opacity .4s; --p: 0;
@@ -358,8 +358,8 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .rw { display: inline-block; opacity: .2; transition: opacity .25s linear; will-change: opacity; }
 
 /* Clouds (images generated procedurally in sky.js) */
-.clouds { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.clouds--front { z-index: 2; }
+.clouds { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.clouds--front { z-index: 6; }
 .cloud {
   position: absolute; display: block; aspect-ratio: 2 / 1;
   background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity;

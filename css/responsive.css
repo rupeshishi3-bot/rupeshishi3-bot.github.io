@@ -3,6 +3,9 @@
    Desktop-first refinements from 1100px down to 320px + reduced motion.
    ========================================================================== */
 
+:root { --flight-gutter: calc(8vw + 128px); }
+@media (max-width: 720px) { :root { --flight-gutter: 98px; } }
+
 /* ---------- ≤ 1100px : two-column work grid ---------- */
 @media (max-width: 1100px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 30px; }
@@ -14,7 +17,7 @@
 
 /* ---------- ≤ 900px : skills stack, about single column ---------- */
 @media (max-width: 900px) {
-  .skills__grid { grid-template-columns: 1fr; gap: 12px; }
+  .skills__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .skill-card { padding: 20px 22px; }
   .skill-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
   .skill-list li { padding: 10px 0; }
@@ -83,7 +86,7 @@
 
 /* ---------- ≤ 680px : single-column cards ---------- */
 @media (max-width: 680px) {
-  .cards { grid-template-columns: 1fr; gap: 26px; padding-bottom: 10px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-bottom: 10px; }
   .card__cover { aspect-ratio: 16 / 9.4; }
   .card__body { padding-top: 14px; }
   .card__title { font-size: 21px; }
@@ -106,7 +109,8 @@
 
   .landing { padding-top: 34px; padding-bottom: 10px; }
   .landing__tag { font-size: clamp(27px, 8.4vw, 46px); }
-  .landing__stage { height: clamp(136px, 36vw, 172px); margin-top: 4px; }
+  .landing__stage { height: 106px; margin-top: 4px; }
+  .landing__actor { width: 72px; height: 84px; }
   .game { margin-top: 6px; }
 
   .foot { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 24px; }
@@ -157,9 +161,19 @@
   .about__facts { grid-template-columns: 1fr; }
   .game { min-height: 186px; }
   .landing__tag { font-size: 25px; }
-  .landing__stage { height: 132px; }
+  .landing__stage { height: 96px; }
+  .landing__actor { width: 72px; height: 84px; }
   .contact__mail { font-size: 19px; }
   .foot__game { font-size: 11px; }
+}
+
+/* Flight-safe gutter on phones/tablets: content cards stop short of the
+   character's right-hand corridor so text is never covered. */
+@media (max-width: 900px) {
+  .about__inner, .work__head, .filters, .cards, .exp__head, .skills, .route, .contact__top {
+    padding-right: max(var(--pad), var(--flight-gutter));
+  }
+  .route { padding-left: calc(var(--pad) + 30px); }
 }
 
 /* ---------- Reduced motion ---------- */

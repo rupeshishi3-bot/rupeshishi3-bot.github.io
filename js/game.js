@@ -12,6 +12,8 @@
   const scoreEl = document.getElementById('gameScore');
   const bestEl = document.getElementById('gameBest');
   const jumpBtn = document.getElementById('gameJump');
+  const runnerWrap = document.getElementById('gameRunner');
+  const runnerSvg = document.getElementById('gameActor');
   if (!canvas || !wrap || !canvas.getContext) return;
 
   const ctx = canvas.getContext && canvas.getContext('2d');
@@ -24,65 +26,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-  // ------------------------------------------------------------------ sprites
-  const PAL = {
-    H: '#1b1f2a', S: '#e8a87c', E: '#14161a', O: '#ff5a2b', P: '#2b3242', W: '#f7f4ee', M: '#fff6e2', Y: '#ffcf3f'
-  };
-  const RUN_A = [
-    '....HHHH....',
-    '...HHHHHH...',
-    '...HSSSSH...',
-    '...SSESES...',
-    '...SSSSSS...',
-    '..OHHHHHHO..',
-    '.OOHHHHHHOO.',
-    '.SOOHHHHOOS.',
-    '...HHHHHH...',
-    '...HHHHHH...',
-    '...PPPPPP...',
-    '...PPPPPP...',
-    '...PP..PP...',
-    '...PP..PP...',
-    '..WW....WW..',
-    '..WW....WW..'
-  ];
-  const RUN_B = [
-    '....HHHH....',
-    '...HHHHHH...',
-    '...HSSSSH...',
-    '...SSESES...',
-    '...SSSSSS...',
-    '..OHHHHHHO..',
-    '.OOHHHHHHOO.',
-    '.SOOHHHHOOS.',
-    '...HHHHHH...',
-    '...HHHHHH...',
-    '...PPPPPP...',
-    '...PPPPPP...',
-    '..PPP..PPP..',
-    '..PPP..PPP..',
-    '.WWW....WWW.',
-    'WW......WW..'
-  ];
-  const JUMP = [
-    '....HHHH....',
-    '...HHHHHH...',
-    '...HSSSSH...',
-    '...SSESES...',
-    '...SSSSSS...',
-    '.OHHHHHHHHO.',
-    '.OHHHHHHHHO.',
-    '..OHHHHHHO..',
-    '...HHHHHH...',
-    '...HHHHHH...',
-    '...PPPPPP...',
-    '..PPP..PPP..',
-    '..PP....PP..',
-    '.PP......PP.',
-    '.WW......WW.',
-    'WW........WW'
-  ];
-
+  // ------------------------------------------------------------------ state
   const G = {
     W: 640, H: 260, dpr: 1, px: 4, groundY: 200, cx: 80,
     t: 0, active: false, mode: 'demo', speed: 170, score: 0, best: 0,
@@ -92,6 +36,11 @@
   };
 
   try { G.best = Math.max(0, parseInt(localStorage.getItem(KEY), 10) || 0); } catch (e) { G.best = 0; }
+
+  // Reuse the exact same SVG illustration as the sky rider and landing stage.
+  if (runnerSvg && window.ActorArt && window.ActorArt.build) {
+    window.ActorArt.build(runnerSvg, { uid: 'runner', noChute: true, viewBox: '-58 -70 116 132' });
+  }
 
   // ------------------------------------------------------------------ helpers
   function roundRect(x, y, w, h, r) {
@@ -509,54 +458,31 @@
   }
 
   function drawPlayer() {
-    const px = G.px, p = G.player, groundY = G.groundY;
-    const H = 16 * px, Wd = 12 * px;
-    const x = G.cx - Wd / 2;
+    const p = G.player, groundY = G.groundY;
     const feetY = groundY - p.y;
 
-    // shadow
-    const shrink = clamp(1 - p.y / 120, 0.35, 1);
+    // soft shadow stays on canvas
+    const shrink = clamp(1 - p.y / 130, 0.35, 1);
     ctx.fillStyle = 'rgba(6,8,20,' + (0.34 * shrink) + ')';
     ctx.beginPath();
-    ctx.ellipse(G.cx, groundY + 4, (Wd * 0.44) * shrink, 5.5 * shrink, 0, 0, Math.PI * 2);
+    ctx.ellipse(G.cx, groundY + 4, 17 * shrink, 5 * shrink, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    let sprite = JUMP;
-    if (p.onGround && G.mode !== 'crash') {
-      sprite = (Math.floor(G.t * 11) % 2 === 0) ? RUN_A : RUN_B;
-      if (G.speed < 20 && G.mode === 'demo') sprite = RUN_A;
-    } else if (p.onGround && G.mode === 'crash') {
-      sprite = RUN_A;
-    }
+    if (!runnerWrap) return;
 
-    ctx.save();
-    if (G.mode === 'crash') {
-      const ang = G.crashRot * -0.95;
-      ctx.translate(G.cx, feetY);
-      ctx.rotate(ang);
-      ctx.translate(-G.cx, -feetY);
-    } else if (!p.onGround && G.mode === 'play') {
-      ctx.translate(G.cx, feetY);
-      ctx.rotate(clamp(p.vy / JUMP_V, -1, 1) * 0.09);
-      ctx.translate(-G.cx, -feetY);
-    }
+    // The same compact skydiver (mug in hand) runs, jumps and tumbles here.
+    let deg = 0;
+    if (G.mode === 'crash') deg = G.crashRot * -54;
+    else if (!p.onGround) deg = clamp(p.vy / JUMP_V, -1, 1) * 6;
 
-    const topY = feetY - H;
-    for (let r = 0; r < sprite.length; r++) {
-      const row = sprite[r];
-      for (let c = 0; c < row.length; c++) {
-        const ch = row.charAt(c);
-        if (ch === '.') continue;
-        ctx.fillStyle = PAL[ch] || '#fff';
-        ctx.fillRect(x + c * px, topY + r * px, px + 0.6, px + 0.6);
-      }
-    }
-    // tiny pixel coffee mug in the trailing hand
-    ctx.fillStyle = PAL.M;
-    ctx.fillRect(x + 10 * px, topY + 5.2 * px, 2 * px, 2.4 * px);
-    ctx.fillStyle = PAL.O;
-    ctx.fillRect(x + 10 * px, topY + 6.2 * px, 2 * px, 0.6 * px);
-    ctx.restore();
+    const scale = clamp(G.H / 248, 0.8, 1.16);
+    runnerWrap.style.transform =
+      'translate3d(' + G.cx.toFixed(2) + 'px,' + (feetY + 1).toFixed(2) + 'px,0) rotate(' + deg.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+
+    const running = p.onGround && G.mode !== 'crash' && G.speed > 20;
+    runnerWrap.classList.toggle('is-running', running);
+    runnerWrap.classList.toggle('is-air', !p.onGround && G.mode !== 'crash');
+    runnerWrap.classList.toggle('is-crash', G.mode === 'crash');
   }
 
   function draw() {

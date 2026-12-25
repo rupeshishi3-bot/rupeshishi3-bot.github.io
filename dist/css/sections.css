@@ -19,7 +19,7 @@
   overflow: hidden;
 }
 .hero__eyebrow {
-  position: relative; z-index: 3; max-width: 100%;
+  position: relative; z-index: 20; max-width: 100%;
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 9px;
   font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase;
   color: rgba(219, 235, 255, .82);
@@ -33,7 +33,7 @@
   box-shadow: 0 0 0 3px rgba(255, 90, 43, .28); animation: pulse-dot 1.9s ease-in-out infinite;
 }
 .hero__name {
-  position: relative; z-index: 3;
+  position: relative; z-index: 20;
   font-family: var(--display); font-weight: 900; text-transform: uppercase;
   line-height: .82; letter-spacing: -.06em; margin: 0 0 clamp(20px, 3vh, 34px);
   max-width: 100%;
@@ -53,7 +53,7 @@
 .hl__in { display: inline-block; }
 
 .hero__role {
-  position: relative; z-index: 3;
+  position: relative; z-index: 20;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
   max-width: 760px; font-size: clamp(12.5px, 1.15vw, 15px); font-weight: 500;
   letter-spacing: .01em; color: #e2f0ff; line-height: 1.5;
@@ -68,7 +68,7 @@
 .hero__role-sub { color: #a9d1ff; }
 
 .hero__hint {
-  position: absolute; left: var(--pad); bottom: 34px; z-index: 3;
+  position: absolute; left: var(--pad); bottom: 34px; z-index: 20;
   display: inline-flex; align-items: center; gap: 10px;
   padding: 6px 8px 6px 16px; border-radius: 99px;
   font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
@@ -84,7 +84,7 @@
 }
 @keyframes hint-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(5px); } }
 .hero__status {
-  position: absolute; right: var(--pad); bottom: 42px; z-index: 3;
+  position: absolute; right: var(--pad); bottom: 42px; z-index: 20;
   display: inline-flex; align-items: center; font-size: 11px; letter-spacing: .04em;
   color: rgba(222, 238, 255, .82);
   padding: 8px 14px; border-radius: 99px;
@@ -114,7 +114,7 @@
    ABOUT — Station 01 · 3,000 m
    ========================================================================== */
 .about { padding: clamp(120px, 17vh, 190px) 0 clamp(110px, 15vh, 170px); isolation: isolate; }
-.about__inner { position: relative; z-index: 2; }
+.about__inner { position: relative; z-index: 20; }
 .about .label { color: rgba(232, 244, 255, .9); }
 .about .label__station { background: rgba(255, 255, 255, .9); color: var(--navy); }
 
@@ -172,7 +172,7 @@
 }
 
 /* stickers floating beside the title */
-.stickers { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.stickers { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .sticker {
   position: absolute; display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 14px;
@@ -192,13 +192,13 @@
    WORK — Station 02 · 2,000 m
    ========================================================================== */
 .work { padding: clamp(110px, 15vh, 170px) 0 clamp(120px, 16vh, 180px); isolation: isolate; }
-.work__head { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px 48px; flex-wrap: wrap; }
+.work__head { position: relative; z-index: 20; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px 48px; flex-wrap: wrap; }
 .work .label { color: #1f3f6d; }
 .work .label__station, .exp .label__station { background: rgba(255, 255, 255, .8); }
 .work__title { margin-top: 20px; color: var(--ink); }
 .work__blurb { max-width: 400px; font-size: clamp(14.5px, 1.2vw, 16.5px); line-height: 1.6; color: #1f3c66; padding-bottom: 8px; }
 
-.filters { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; max-width: 1320px; margin: 30px auto 0; padding: 0 var(--pad); }
+.filters { position: relative; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 1320px; margin: 30px auto 0; padding: 0 var(--pad); }
 .filter {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border-radius: 99px;
   font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: var(--navy);
@@ -215,7 +215,7 @@
 .filter.is-active span { background: rgba(255, 255, 255, .18); opacity: 1; }
 
 .cards {
-  position: relative; z-index: 2;
+  position: relative; z-index: 20;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(22px, 2.6vw, 36px); align-items: start;
   margin-top: clamp(34px, 4.4vw, 56px); padding-bottom: 96px;
@@ -303,13 +303,13 @@
    EXPERIENCE — Station 03 · 1,000 m
    ========================================================================== */
 .exp { padding: clamp(110px, 15vh, 170px) 0 clamp(110px, 14vh, 160px); isolation: isolate; }
-.exp__head { position: relative; z-index: 2; }
+.exp__head { position: relative; z-index: 20; }
 .exp .label { color: #37294e; }
 .exp .label__station { background: rgba(255, 255, 255, .8); color: #2a2350; }
 .exp .label__alt { background: rgba(42, 28, 66, .82); }
 .exp__blurb { margin-top: 20px; max-width: 600px; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.62; color: #33283f; }
 
-.route { position: relative; z-index: 2; margin-top: clamp(44px, 6vw, 76px); padding-bottom: 8px; }
+.route { position: relative; z-index: 20; margin-top: clamp(44px, 6vw, 76px); padding-bottom: 8px; }
 .route__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .route__dots { fill: none; stroke: rgba(30, 26, 64, .42); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: .1 11; }
 .route__trail { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 3px 8px rgba(255, 90, 43, .45)); }
@@ -353,7 +353,7 @@
 .stop.is-on .stop__node { background: var(--accent); border-color: #fff; box-shadow: 0 0 0 6px rgba(255, 90, 43, .24), 0 0 24px rgba(255, 90, 43, .8); transform: scale(1.12); }
 
 /* Skills panel */
-.skills { position: relative; z-index: 2; margin-top: clamp(50px, 7vw, 90px); }
+.skills { position: relative; z-index: 20; margin-top: clamp(50px, 7vw, 90px); }
 .skills__box {
   border-radius: clamp(24px, 3vw, 36px); padding: clamp(24px, 3.6vw, 56px);
   background:
@@ -386,9 +386,9 @@
    GROUND — 0 m · Contact
    ========================================================================== */
 .contact { padding-top: clamp(120px, 16vh, 180px); color: #f3f6ff; isolation: isolate; overflow: hidden; }
-.contact .clouds { z-index: 0; opacity: .5; }
+.contact .clouds { z-index: 5; opacity: .5; }
 .moon {
-  position: absolute; right: 8vw; top: clamp(90px, 14vh, 170px); z-index: 0; width: clamp(90px, 12vw, 170px); aspect-ratio: 1; border-radius: 50%;
+  position: absolute; right: 8vw; top: clamp(90px, 14vh, 170px); z-index: 5; width: clamp(90px, 12vw, 170px); aspect-ratio: 1; border-radius: 50%;
   background:
     radial-gradient(circle at 34% 34%, rgba(9, 14, 30, .16) 0 9%, transparent 10%),
     radial-gradient(circle at 62% 58%, rgba(9, 14, 30, .13) 0 12%, transparent 13%),
@@ -397,7 +397,7 @@
   box-shadow: 0 0 60px 14px rgba(255, 240, 200, .22), inset -12px -14px 30px rgba(20, 24, 44, .35);
   opacity: .92;
 }
-.contact__top { position: relative; z-index: 2; max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
+.contact__top { position: relative; z-index: 20; max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
 .contact .label { color: rgba(212, 224, 250, .78); }
 .contact .label__station { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .22); box-shadow: none; }
 .contact .label__alt { background: rgba(255, 90, 43, .9); }
@@ -469,15 +469,19 @@
 .landing { position: relative; padding-top: clamp(30px, 4.2vw, 54px); padding-bottom: clamp(10px, 1.6vw, 20px); text-align: center; }
 .landing__stage {
   position: relative; display: flex; align-items: flex-end; justify-content: center;
-  width: 100%; height: clamp(150px, 16.5vw, 196px);
+  width: 100%; height: clamp(120px, 10.5vw, 138px);
   margin: clamp(2px, 1vw, 12px) auto 0;
 }
 .landing__actor {
-  position: relative; z-index: 1; height: 100%; width: auto; aspect-ratio: 380 / 480;
+  position: relative; z-index: 1; width: 96px; height: 110px; aspect-ratio: 116 / 132;
   overflow: visible; opacity: 0; transform-origin: 50% 100%;
-  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5));
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .45));
 }
 .landing.is-landed .landing__actor { animation: land-drop .95s .1s cubic-bezier(.22, .8, .3, 1) both; }
+.landing.is-docked .landing__actor {
+  animation: none; opacity: 0; transform: translateY(54px) scale(.72);
+  transition: opacity .42s ease, transform .55s cubic-bezier(.4, 0, .2, 1);
+}
 @keyframes land-drop {
   0% { opacity: 0; transform: translateY(-64px) scale(.96, 1.05); }
   38% { opacity: 1; transform: translateY(0) scale(1.1, .84); }
@@ -500,7 +504,7 @@
 .landing.is-landed .landing__tag::before { transform: scale(1); opacity: 1; }
 .landing__shadow {
   position: absolute; left: 50%; bottom: -7px; width: min(40%, 380px); height: 22px; transform: translateX(-50%) scaleX(.3); opacity: 0;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent 72%); filter: blur(6px);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent 72%); filter: blur(5px);
   transition: transform .9s var(--out) .25s, opacity .5s ease .25s;
 }
 .landing.is-landed .landing__shadow { transform: translateX(-50%) scaleX(1); opacity: 1; }
@@ -540,6 +544,31 @@
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .game__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The same detailed character docked onto the runner's ground track.
+   game.js moves #gameRunner with translate3d every frame (GPU only). */
+.game__runner {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1;
+  pointer-events: none; will-change: transform;
+}
+.game__runner-inner {
+  position: absolute; left: -26px; top: -59px; width: 52px; height: 59px;
+  transform-origin: 50% 100%; will-change: transform;
+}
+.game__runner-svg {
+  width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 5px 7px rgba(3, 10, 28, .4));
+  will-change: transform;
+}
+.game.is-docked .game__runner-inner { animation: runner-dock .78s cubic-bezier(.2, .85, .28, 1) both; }
+@keyframes runner-dock {
+  0% { opacity: 0; transform: translateY(-46px) scale(.9, 1.06); }
+  40% { opacity: 1; transform: translateY(0) scale(1.08, .9); }
+  64% { transform: translateY(-15px) scale(.98, 1.03); }
+  82% { transform: translateY(0) scale(1.03, .97); }
+  100% { opacity: 1; transform: none; }
+}
+.game__runner.is-running .game__runner-svg { animation: runner-bob .34s ease-in-out infinite alternate; }
+@keyframes runner-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
 .game__hint {
   position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%);
   padding: 8px 16px; border-radius: 99px; white-space: nowrap;
@@ -548,13 +577,13 @@
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .7);
   transition: opacity .35s ease, transform .45s var(--spring);
-  pointer-events: none; z-index: 2; animation: hint-pulse 2.2s ease-in-out infinite;
+  pointer-events: none; z-index: 3; animation: hint-pulse 2.2s ease-in-out infinite;
 }
 .game.is-playing .game__hint { animation: none; }
 .game.is-hint-hidden .game__hint { opacity: 0; transform: translate(-50%, 8px); }
 @keyframes hint-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 .game__tag {
-  position: absolute; left: 14px; top: 12px; z-index: 2; margin: 0;
+  position: absolute; left: 14px; top: 12px; z-index: 3; margin: 0;
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 99px;
   font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
   color: rgba(255, 250, 240, .92); background: rgba(9, 13, 28, .5); border: 1px solid rgba(255, 255, 255, .18);
@@ -590,3 +619,39 @@
 .foot__score-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(214, 224, 245, .62); }
 .foot__score { font-size: 15px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
 .foot__best { color: rgba(214, 224, 245, .68); letter-spacing: .03em; white-space: nowrap; }
+
+
+/* ==========================================================================
+   FLIGHT-SAFE CONTENT — keeps the right-hand flight corridor clear for the
+   character so cards never sit under the skydiver.
+   ========================================================================== */
+@media (min-width: 1101px) {
+  .about__card { max-width: 780px; }
+  .cards, .skills {
+    max-width: 780px;
+    margin-left: max(var(--pad), calc(50% - 520px));
+    margin-right: auto;
+    padding-left: 0; padding-right: 0;
+  }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skills__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route {
+    max-width: 780px;
+    margin-left: max(var(--pad), calc(50% - 520px));
+    margin-right: auto;
+    padding-left: 0; padding-right: 0;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .about__card { max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px)); }
+  .cards, .skills {
+    max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px));
+    margin-left: var(--pad); margin-right: auto;
+    padding-left: 0; padding-right: 0;
+  }
+  .route {
+    max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px));
+    margin-left: var(--pad); margin-right: auto;
+    padding-left: 0; padding-right: 0;
+  }
+}

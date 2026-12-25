@@ -1,7 +1,7 @@
 /* ==========================================================================
    main.js — the free-fall engine for Rupesh Bhagwan Ishi's portfolio.
    Handles: text splitting, scroll-smoothed altitude, sky cross-fades,
-   cloud parallax, actor waypoints + spring parachute deploy, route flight,
+   cloud parallax, actor figure-eight flight + elastic parachute, route flight,
    hero letter repulsion, card filters, copy-email toast, nav state, intro.
    ========================================================================== */
 (function () {
@@ -21,13 +21,14 @@
   const REDUCED = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
   const HOVER = (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) || false;
   const START_ALT = CFG.startAltitude || 3800;
-  const DEPLOY_ALT = CFG.deployAltitude || 1400;
+  const DEPLOY_ALT = CFG.deployAltitude || 1450;
 
   const S = {
     t: 0, sy: window.scrollY || 0, v: 0, alt: START_ALT, pa: 0,
     px: -9999, py: -9999,
     ax: 0, ay: 0, ar: 0, as: 1, aInit: false,
-    chute: 0, chuteV: 0, pend: 0, pendV: 0, landed: false, docked: false, gone: false
+    bob: 0, bobV: 0,
+    chute: 0, chuteV: 0, pend: 0, pendV: 0, landed: false, docked: false, gone: false, landedAt: -1
   };
 
   // cached measurements
@@ -311,47 +312,59 @@
     if (knots[0][0] > 0) knots.unshift([0, START_ALT]);
     M.knots = knots;
 
-    // Actor waypoints. The rider lives in a clean right-hand flight corridor:
-    // right: 8% on desktop, right: 14px on phones. Compact screens keep it
-    // lower in the hero so the role line stays readable.
+    // Actor flight path. Horizontal is a continuous altitude-driven
+    // figure-eight sweep across the viewport (20vw–75vw desktop,
+    // 15vw–70vw mobile); these waypoints shape the vertical glide.
     const mobile = vw <= 720;
     const compact = vw <= 900;
-    const rightOff = mobile ? 14 : Math.max(18, vw * 0.08);
     const actorW = mobile ? 72 : 96;
     const actorH = mobile ? 84 : 110;
+    M.actorW = actorW;
     M.actorH = actorH;
-    M.corridorX = clamp((vw - rightOff - actorW / 2) / Math.max(1, vw), 0.05, 0.97);
-    M.corridorRight = rightOff;
+    M.mobile = mobile;
+    M.sweep = mobile ? { min: 0.15, max: 0.70 } : { min: 0.20, max: 0.75 };
     const hero = sec('hero'), about = sec('about'), work = sec('work'), exp = sec('experience'), contact = sec('contact');
     const paOf = (y) => clamp(y / M.maxY, 0, 1);
     const rawWay = compact ? [
-      { y: 0, x: M.corridorX, y: 0.83, r: 0, s: 0.98 },
-      { y: hero.bottom - vh * 0.62, x: M.corridorX, y: 0.6, r: 0, s: 0.98 },
-      { y: about.top + about.h * 0.42 - vh * 0.15, x: M.corridorX, y: 0.52, r: 0, s: 0.96 },
-      { y: work.top + work.h * 0.36 - vh * 0.1, x: M.corridorX, y: 0.52, r: 0, s: 0.94 },
-      { y: exp.top + exp.h * 0.34 - vh * 0.1, x: M.corridorX, y: 0.52, r: 0, s: 0.96 },
-      { y: contact.top - vh * 0.05, x: M.corridorX, y: 0.5, r: 0, s: 0.98 },
-      { y: contact.top + contact.h * 0.4, x: M.corridorX, y: 0.48, r: 0, s: 0.94 },
-      { y: M.maxY, x: M.corridorX, y: 0.48, r: 0, s: 0.94 }
+      { y: 0, yf: 0.82, s: 0.98 },
+      { y: hero.bottom - vh * 0.62, yf: 0.6, s: 0.98 },
+      { y: about.top + about.h * 0.42 - vh * 0.15, yf: 0.52, s: 0.96 },
+      { y: work.top + work.h * 0.36 - vh * 0.1, yf: 0.52, s: 0.94 },
+      { y: exp.top + exp.h * 0.34 - vh * 0.1, yf: 0.52, s: 0.96 },
+      { y: contact.top - vh * 0.05, yf: 0.5, s: 0.98 },
+      { y: contact.top + contact.h * 0.4, yf: 0.48, s: 0.94 },
+      { y: M.maxY, yf: 0.48, s: 0.94 }
     ] : [
-      { y: 0, x: M.corridorX, y: 0.58, r: 0, s: 1.0 },
-      { y: hero.bottom - vh * 0.62, x: M.corridorX, y: 0.48, r: 0, s: 0.98 },
-      { y: about.top + about.h * 0.42 - vh * 0.15, x: M.corridorX, y: 0.5, r: 0, s: 0.95 },
-      { y: work.top + work.h * 0.36 - vh * 0.1, x: M.corridorX, y: 0.42, r: 0, s: 0.92 },
-      { y: exp.top + exp.h * 0.34 - vh * 0.1, x: M.corridorX, y: 0.52, r: 0, s: 0.95 },
-      { y: contact.top - vh * 0.05, x: M.corridorX, y: 0.5, r: 0, s: 0.98 },
-      { y: contact.top + contact.h * 0.4, x: M.corridorX, y: 0.48, r: 0, s: 0.95 },
-      { y: M.maxY, x: M.corridorX, y: 0.5, r: 0, s: 0.95 }
+      { y: 0, yf: 0.58, s: 1.0 },
+      { y: hero.bottom - vh * 0.62, yf: 0.48, s: 0.98 },
+      { y: about.top + about.h * 0.42 - vh * 0.15, yf: 0.5, s: 0.95 },
+      { y: work.top + work.h * 0.36 - vh * 0.1, yf: 0.42, s: 0.92 },
+      { y: exp.top + exp.h * 0.34 - vh * 0.1, yf: 0.52, s: 0.95 },
+      { y: contact.top - vh * 0.05, yf: 0.5, s: 0.98 },
+      { y: contact.top + contact.h * 0.4, yf: 0.48, s: 0.95 },
+      { y: M.maxY, yf: 0.5, s: 0.95 }
     ];
     const way = [];
     rawWay.forEach((w) => {
       const at = paOf(w.y);
       if (way.length && at <= way[way.length - 1].at + 0.004) return;
-      way.push({ at, x: w.x, y: w.y, r: w.r, s: w.s });
+      way.push({ at, y: w.yf, s: w.s });
     });
-    if (way.length < 2) way.push({ at: 1, x: M.corridorX, y: 0.5, r: 0, s: 0.95 });
+    if (way.length < 2) way.push({ at: 1, y: 0.5, s: 0.95 });
     if (way[way.length - 1].at < 1) way[way.length - 1].at = 1;
     M.way = way;
+
+    // landing pad (the same character waiting at 0 m) for the touchdown glide
+    const stage = $('.landing__stage');
+    if (stage) {
+      const sr = stage.getBoundingClientRect();
+      M.landingSpot = {
+        x: sr.left + sr.width / 2,
+        y: sr.top + sy + sr.height - actorH / 2
+      };
+    } else {
+      M.landingSpot = { x: vw / 2, y: vh * 0.62 };
+    }
 
     // hero letters: base layout + geometry for repulsion
     const heroName = $('#heroName');
@@ -583,14 +596,14 @@
   // =========================================================================
   function actorWay(pa) {
     const K = M.way;
-    if (!K.length) return { x: 0.78, y: 0.55, r: 0, s: 0.9 };
+    if (!K.length) return { y: 0.55, s: 0.95 };
     if (pa <= K[0].at) return K[0];
     for (let i = 1; i < K.length; i++) {
       if (pa <= K[i].at) {
         const a = K[i - 1], b = K[i];
         let t = (pa - a.at) / Math.max(1e-6, b.at - a.at);
         t = t * t * (3 - 2 * t);
-        return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), r: lerp(a.r, b.r, t), s: lerp(a.s, b.s, t) };
+        return { y: lerp(a.y, b.y, t), s: lerp(a.s, b.s, t) };
       }
     }
     return K[K.length - 1];
@@ -599,65 +612,98 @@
   function frameActor(dt) {
     const alt = S.alt;
     const w = actorWay(S.pa);
-    const mobile = M.vw <= 720;
+    const mobile = M.mobile != null ? M.mobile : M.vw <= 720;
+    const sweep = M.sweep || (mobile ? { min: 0.15, max: 0.70 } : { min: 0.20, max: 0.75 });
 
-    // Parachute: opens at DEPLOY_ALT with an under-damped spring (bounce).
+    // ----- horizontal S-curve / figure-eight gliding (3,800 m -> 0 m) -----
+    // x = centre + amplitude * cos(theta) sweeps between the viewport bounds;
+    // the double-frequency vertical term traces the figure-eight cross-over.
+    const fallP = clamp((START_ALT - alt) / Math.max(1, START_ALT), 0, 1);
+    const theta = fallP * Math.PI * 2 * 3;
+    const cxFrac = (sweep.min + sweep.max) / 2;
+    const ampFrac = (sweep.max - sweep.min) / 2;
+    const xFrac = cxFrac + ampFrac * Math.cos(theta);
+    const minX = sweep.min * M.vw;
+    const maxX = sweep.max * M.vw;
+    const approaching = alt <= 50;                                  // 1,450 m -> 50 m canopy ride
+    const touch = alt <= 50 ? smooth(50, 0, alt) : 0;               // 0 at 50 m -> 1 at 0 m
+    const fig8 = REDUCED ? 0 : Math.sin(theta * 2) * (mobile ? 7 : 14) * (1 - touch);
+
+    // ----- scroll-velocity banking / dive tilt (18deg -> -18deg) -----
+    // Descending scroll increases theta: sin(theta) > 0 means the rider is
+    // travelling left, so the bank tilts negative; scrolling up flips it.
+    const scrollSign = S.v >= 0 ? 1 : -1;
+    const bankTarget = REDUCED ? 0
+      : clamp(-Math.sin(theta) * 18 * scrollSign, -18, 18);
+
+    // ----- damped pendulum swing under canopy (1,450 m -> 50 m) -----
+    // rotate(sin(time) * 10deg + scrollVelocity * 0.4)
+    const scrollVelocity = clamp(S.v * 0.016, -12, 12); // ~px per 60fps frame
+    const pendTarget = REDUCED ? 0 : Math.sin(S.t * 1.65) * 10 + scrollVelocity * 0.4;
+    // vertical spring-lag bobbing driven by live scroll velocity
+    const bobDrive = REDUCED ? 0 : clamp(-S.v * 0.016, -40, 40);
+
+    // ----- springs (sub-stepped so the chute pop is frame-rate independent) -----
+    // Parachute opens at 1,450 m: under-damped pop scale(0)->1.08->1.
     const wantChute = alt <= DEPLOY_ALT && alt > 0 ? 1 : 0;
-    S.chuteV += ((wantChute - S.chute) * 105 - S.chuteV * 10.5) * dt;
-    S.chute += S.chuteV * dt;
-    if (S.chute < 0) { S.chute = 0; S.chuteV = 0; }
-    const chuteOpen = clamp(S.chute, 0, 1.25);
-    const openK = clamp(chuteOpen, 0, 1);
-
-    // Pendulum: a damped spring synced to scroll velocity drives the canopy swing.
-    let pend = 0;
-    if (!REDUCED) {
-      const drive = clamp(-S.v * 0.0034, -10, 10);
-      const acc = (drive - S.pend) * 16 - S.pendV * 3.1;
-      S.pendV += acc * dt;
-      S.pend += S.pendV * dt;
-      S.pend = clamp(S.pend, -12, 12);
-      pend = S.pend;
-    } else {
-      S.pend = 0; S.pendV = 0;
+    const steps = Math.max(1, Math.ceil(dt * 240));
+    const h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      S.chuteV += ((wantChute - S.chute) * 90 - S.chuteV * 11.7) * h;
+      S.chute += S.chuteV * h;
+      if (S.chute < 0) { S.chute = 0; S.chuteV = 0; }
+      if (!REDUCED) {
+        S.pendV += ((pendTarget - S.pend) * 70 - S.pendV * 8) * h;
+        S.pend += S.pendV * h;
+        S.bobV += ((bobDrive - S.bob) * 42 - S.bobV * 6.2) * h;
+        S.bob += S.bobV * h;
+      }
     }
+    if (REDUCED) { S.chute = wantChute; S.chuteV = 0; S.pend = 0; S.pendV = 0; S.bob = 0; S.bobV = 0; }
+    S.pend = clamp(S.pend, -17, 17);
+    S.bob = clamp(S.bob, -48, 48);
 
-    // Free-fall (3,800–1,450 m): aerodynamic ~15° arch, sine drift, wind streaks.
-    // Parachute (1,450–200 m): upright hang with gentle pendulum swing.
-    // Approach (200–10 m): legs gather for touchdown.
+    const chuteScale = Math.max(0, Math.min(1.2, S.chute));
+    const openK = clamp(chuteScale, 0, 1);
     const freefall = alt > DEPLOY_ALT;
-    const approaching = alt <= 200 && alt > 10;
-    const state = !freefall && openK > 0.45 ? (approaching ? 'landing' : 'parachute')
-      : !freefall ? 'deploying' : 'fall';
+    const state = freefall ? 'fall'
+      : openK > 0.45 ? (approaching ? 'landing' : 'parachute')
+      : 'deploying';
 
-    // subtle horizontal sine-wave drift only in free-fall
-    const drift = REDUCED ? 0 : Math.sin(S.t * 1.35) * (mobile ? 5 : 10) * (1 - openK);
-    const wave = Math.sin(S.t * 1.55) * 1.9;
-    const lean = clamp(S.v * 0.0016, -5, 5);
-    let rotT;
-    if (freefall) {
-      rotT = 15 + Math.sin(S.t * 1.7) * 2.4 + lean * 0.5;
-    } else {
-      rotT = pend + wave + (approaching ? 0 : lean * 0.25);
+    let rotT = freefall ? bankTarget : (REDUCED ? 0 : S.pend);
+    rotT = lerp(rotT, 0, touch);
+
+    // ----- continuous idle hover + flutter (sin(time * 2.5) * 8px) -----
+    const hover = REDUCED ? 0 : Math.sin(S.t * 2.5) * 8 * (1 - touch * 0.85);
+
+    let tx = clamp(xFrac * M.vw, minX, maxX);
+    let ty = w.y * M.vh + fig8 + S.bob;
+    let scaleT = w.s;
+
+    // ----- smooth touchdown at 0 m: glide into the landing spot -----
+    const spot = M.landingSpot || { x: M.vw / 2, y: M.vh * 0.62 };
+    if (touch > 0) {
+      tx = lerp(tx, spot.x, touch);
+      ty = lerp(ty, spot.y - S.sy, touch);
+      scaleT = lerp(scaleT, 1, touch);
     }
 
-    const tx = w.x * M.vw + drift;
-    const ty = w.y * M.vh;
-
-    if (!S.aInit) { S.ax = tx; S.ay = ty; S.ar = rotT; S.as = w.s; S.aInit = true; }
-    const k = 1 - Math.exp(-dt * 8.5);
+    if (!S.aInit) { S.ax = tx; S.ay = ty; S.ar = rotT; S.as = scaleT; S.aInit = true; }
+    // Tighter follow as the rider flares into the landing spot.
+    const k = 1 - Math.exp(-dt * (8.5 + 12 * touch));
     S.ax = lerp(S.ax, tx, k);
     S.ay = lerp(S.ay, ty, k);
     S.ar = lerp(S.ar, rotT, k);
-    S.as = lerp(S.as, w.s, k);
+    S.as = lerp(S.as, scaleT, k);
+    if (touch <= 0) S.ax = clamp(S.ax, minX, maxX);
 
     // Keep the head (and an open canopy) inside the viewport on short screens.
     const H = M.actorH || 110;
     const topExtent = (H * 0.5 + H * 0.52 * openK) * S.as;
-    const drawAy = Math.max(S.ay, topExtent + 12);
+    const drawAy = Math.max(S.ay, topExtent + 12) + hover;
 
-    // Hand-off: the fixed rider fades once the landing stage has taken over.
-    const gone = S.landed || alt <= 8;
+    // Hand-off: the fixed rider fades once it has settled on the landing pad.
+    const gone = S.landed || (REDUCED && alt <= 1.5);
     if (el.actor) {
       if (gone !== S.gone) { S.gone = gone; el.actor.classList.toggle('is-gone', gone); }
       if (el.actor.dataset.state !== state) el.actor.dataset.state = state;
@@ -666,21 +712,23 @@
     }
 
     if (art) {
-      // chute springs open from the shoulders (pivot at y = -45 in compact art)
-      const cs = 0.12 + 0.88 * chuteOpen;
+      // chute pops from the shoulders (pivot at y = -45 in compact art) and
+      // folds away cleanly over the final few metres of touchdown.
+      const fold = alt <= 10 ? smooth(10, 0, alt) : 0;
+      const cs = chuteScale * (1 - 0.85 * fold);
       art.chute.setAttribute('transform', 'translate(0 -45) scale(' + cs.toFixed(4) + ') translate(0 45)');
-      art.chute.style.opacity = clamp(S.chute * 1.9, 0, 1).toFixed(3);
+      art.chute.style.opacity = (clamp(chuteScale * 2.2, 0, 1) * (1 - fold)).toFixed(3);
 
-      // body bob + tilt
+      // body bob + tilt (upright hang under canopy, air-balance in free-fall)
       const bob = REDUCED ? 0 : openK > 0.45 ? Math.sin(S.t * 1.5) * 2.4 : Math.sin(S.t * 2.4) * 1.5;
-      const tilt = REDUCED ? 0 : openK > 0.45 ? Math.sin(S.t * 1.15 + 0.6) * 1.6 : Math.sin(S.t * 1.8) * 1.2;
+      const tilt = REDUCED ? 0 : openK > 0.45 ? Math.sin(S.t * 1.15 + 0.6) * 1.1 : Math.sin(S.t * 1.8) * 1.2;
       art.body.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ') rotate(' + tilt.toFixed(2) + ' 0 -8)');
     }
 
     // Wind streaks: always active during high-altitude free-fall, boosted by scroll speed.
     if (el.actorWind) {
       const speedK = clamp(0.55 + Math.abs(S.v) / 2600, 0.55, 1);
-      const windOp = REDUCED ? 0 : (1 - openK) * (freefall ? speedK : 0.16);
+      const windOp = REDUCED ? 0 : (1 - openK) * (freefall ? speedK : 0.16) * (1 - touch);
       el.actorWind.style.opacity = windOp.toFixed(3);
     }
   }
@@ -691,16 +739,25 @@
   function frameLanding() {
     if (!el.landing) return;
     const r = el.landing.getBoundingClientRect();
-    const landed = r.top < M.vh * 0.86;
+    const alt = S.alt;
+    // Touchdown at 0 m: wait until the gliding rider has actually settled on
+    // the pad (within a few px), then the landing stage takes over.
+    const spot = M.landingSpot || { x: M.vw / 2, y: 0 };
+    const spotDist = Math.hypot(S.ax - spot.x, S.ay - (spot.y - S.sy));
+    const settled = REDUCED || spotDist < 14;
+    const landed = alt <= 2 && (r.top < M.vh * 0.98 || alt <= 0.5) && settled;
     if (landed !== S.landed) {
       S.landed = landed;
+      S.landedAt = landed ? S.t : -1;
       el.landing.classList.toggle('is-landed', landed);
     }
-    // Seamless dock: once the runner track scrolls in, the landing stage
-    // character hands off to the identical character inside the mini-game.
+    // Seamless dock: after the touchdown beat (or once the runner track
+    // scrolls in), the landing character hands off to the mini-game runner.
     if (el.game) {
       const gr = el.game.getBoundingClientRect();
-      const docked = gr.top < M.vh * 0.84;
+      // Hold the "Touchdown. Mug intact." beat for a moment before the
+      // landing character hands off to the runner inside the mini-game.
+      const docked = gr.top < M.vh * 0.84 && S.landed && (S.t - S.landedAt > 1.0);
       if (docked !== S.docked) {
         S.docked = docked;
         el.landing.classList.toggle('is-docked', docked);

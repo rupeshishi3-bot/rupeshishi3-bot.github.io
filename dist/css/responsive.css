@@ -3,9 +3,6 @@
    Desktop-first refinements from 1100px down to 320px + reduced motion.
    ========================================================================== */
 
-:root { --flight-gutter: calc(8vw + 128px); }
-@media (max-width: 720px) { :root { --flight-gutter: 98px; } }
-
 /* ---------- ≤ 1100px : two-column work grid ---------- */
 @media (max-width: 1100px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 30px; }
@@ -36,10 +33,10 @@
 @media (max-width: 860px) {
   .alt { display: none; }
 
-  .route { padding-left: calc(var(--pad) + 30px); padding-right: var(--pad); }
+  .route { padding-left: 54px; padding-right: 24px; }
   .route__svg, .route__plane { display: none; }
   .route::before {
-    content: ""; position: absolute; left: calc(var(--pad) + 8px); top: 14px; bottom: 52px;
+    content: ""; position: absolute; left: 31px; top: 14px; bottom: 52px;
     border-left: 2px dotted rgba(30, 26, 64, .45);
   }
   .stop { width: 100%; margin: 0 0 20px; }
@@ -165,15 +162,6 @@
   .landing__actor { width: 72px; height: 84px; }
   .contact__mail { font-size: 19px; }
   .foot__game { font-size: 11px; }
-}
-
-/* Flight-safe gutter on phones/tablets: content cards stop short of the
-   character's right-hand corridor so text is never covered. */
-@media (max-width: 900px) {
-  .about__inner, .work__head, .filters, .cards, .exp__head, .skills, .route, .contact__top {
-    padding-right: max(var(--pad), var(--flight-gutter));
-  }
-  .route { padding-left: calc(var(--pad) + 30px); }
 }
 
 /* ---------- Reduced motion ---------- */

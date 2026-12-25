@@ -103,11 +103,18 @@
 
 /* ==========================================================================
    Shared section scaffolding
+   Full-width content column: balanced across the screen, never squeezed
+   into a side corridor. The fixed rider flies above these cards (z 45).
    ========================================================================== */
 .about, .work, .exp, .contact { position: relative; }
-.about__inner, .work__head, .exp__head, .skills, .cards, .route, .foot, .landing {
-  width: 100%; max-width: 1320px; margin-left: auto; margin-right: auto;
-  padding-left: var(--pad); padding-right: var(--pad);
+.about__inner, .work__head, .exp__head, .skills, .cards, .route, .foot, .landing, .contact__top {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
 /* ==========================================================================
@@ -140,7 +147,7 @@
 
 .about__card {
   position: relative; margin-top: clamp(34px, 5vw, 58px);
-  max-width: 1020px; padding: clamp(24px, 3.4vw, 48px);
+  max-width: 100%; padding: clamp(24px, 3.4vw, 48px);
   border-radius: clamp(22px, 2.6vw, 34px); color: var(--ink);
   display: grid; grid-template-columns: 1.25fr .9fr; gap: clamp(22px, 3vw, 44px);
   overflow: hidden;
@@ -198,7 +205,7 @@
 .work__title { margin-top: 20px; color: var(--ink); }
 .work__blurb { max-width: 400px; font-size: clamp(14.5px, 1.2vw, 16.5px); line-height: 1.6; color: #1f3c66; padding-bottom: 8px; }
 
-.filters { position: relative; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 1320px; margin: 30px auto 0; padding: 0 var(--pad); }
+.filters { position: relative; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 1100px; margin: 30px auto 0; padding: 0 24px; }
 .filter {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border-radius: 99px;
   font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: var(--navy);
@@ -397,7 +404,7 @@
   box-shadow: 0 0 60px 14px rgba(255, 240, 200, .22), inset -12px -14px 30px rgba(20, 24, 44, .35);
   opacity: .92;
 }
-.contact__top { position: relative; z-index: 20; max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
+.contact__top { z-index: 20; }
 .contact .label { color: rgba(212, 224, 250, .78); }
 .contact .label__station { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .22); box-shadow: none; }
 .contact .label__alt { background: rgba(255, 90, 43, .9); }
@@ -475,19 +482,20 @@
 .landing__actor {
   position: relative; z-index: 1; width: 96px; height: 110px; aspect-ratio: 116 / 132;
   overflow: visible; opacity: 0; transform-origin: 50% 100%;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .45));
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
 }
-.landing.is-landed .landing__actor { animation: land-drop .95s .1s cubic-bezier(.22, .8, .3, 1) both; }
+.landing.is-landed .landing__actor { animation: land-drop .9s cubic-bezier(.22, .8, .3, 1) both; }
 .landing.is-docked .landing__actor {
   animation: none; opacity: 0; transform: translateY(54px) scale(.72);
   transition: opacity .42s ease, transform .55s cubic-bezier(.4, 0, .2, 1);
 }
 @keyframes land-drop {
-  0% { opacity: 0; transform: translateY(-64px) scale(.96, 1.05); }
-  38% { opacity: 1; transform: translateY(0) scale(1.1, .84); }
-  56% { transform: translateY(-26px) scale(.96, 1.06); }
+  0% { opacity: 0; transform: translateY(-10px) scale(1.04, .96); }
+  12% { opacity: 1; }
+  36% { opacity: 1; transform: translateY(0) scale(1.1, .84); }
+  56% { transform: translateY(-20px) scale(.96, 1.06); }
   72% { transform: translateY(0) scale(1.05, .93); }
-  86% { transform: translateY(-8px) scale(.99, 1.02); }
+  86% { transform: translateY(-7px) scale(.99, 1.02); }
   100% { opacity: 1; transform: none; }
 }
 .landing__tag {
@@ -535,7 +543,7 @@
 .landing__puff--l { --dir: -1; }
 
 .game {
-  position: relative; width: calc(100% - 2 * var(--pad)); max-width: 1200px;
+  position: relative; width: calc(100% - 48px); max-width: 1052px;
   margin-left: auto; margin-right: auto;
   aspect-ratio: 16 / 6.2; min-height: 190px; max-height: 320px;
   border-radius: 22px; overflow: hidden; background: #1b2440;
@@ -620,38 +628,3 @@
 .foot__score { font-size: 15px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
 .foot__best { color: rgba(214, 224, 245, .68); letter-spacing: .03em; white-space: nowrap; }
 
-
-/* ==========================================================================
-   FLIGHT-SAFE CONTENT — keeps the right-hand flight corridor clear for the
-   character so cards never sit under the skydiver.
-   ========================================================================== */
-@media (min-width: 1101px) {
-  .about__card { max-width: 780px; }
-  .cards, .skills {
-    max-width: 780px;
-    margin-left: max(var(--pad), calc(50% - 520px));
-    margin-right: auto;
-    padding-left: 0; padding-right: 0;
-  }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .skills__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .route {
-    max-width: 780px;
-    margin-left: max(var(--pad), calc(50% - 520px));
-    margin-right: auto;
-    padding-left: 0; padding-right: 0;
-  }
-}
-@media (min-width: 901px) and (max-width: 1100px) {
-  .about__card { max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px)); }
-  .cards, .skills {
-    max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px));
-    margin-left: var(--pad); margin-right: auto;
-    padding-left: 0; padding-right: 0;
-  }
-  .route {
-    max-width: min(780px, calc(100vw - var(--pad) - 8vw - 150px));
-    margin-left: var(--pad); margin-right: auto;
-    padding-left: 0; padding-right: 0;
-  }
-}

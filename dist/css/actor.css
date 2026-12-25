@@ -7,10 +7,10 @@
   --aw: 96px;
   --ah: 110px;
   position: fixed; left: 0; top: 0; width: 0; height: 0;
-  z-index: 40;                 /* above clouds (5), cards (20), below HUD (50) */
+  z-index: 45;                 /* floats above clouds (5), cards (20); below HUD (50) */
   pointer-events: none;        /* every link/button underneath stays clickable */
   will-change: transform, opacity;
-  transition: opacity .38s ease;
+  transition: opacity .28s ease;
 }
 .actor__intro { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .actor__body {
@@ -21,7 +21,7 @@
 .actor__svg {
   width: var(--aw); height: var(--ah);
   overflow: visible;
-  filter: drop-shadow(0 14px 18px rgba(3, 10, 28, .32));
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
 }
 
 /* Wind streaks: air rushing upward past the falling character */
@@ -41,9 +41,9 @@
 .actor__wind i:nth-child(7) { left: -2px; top: 46px; height: 38px; animation-delay: -.34s; opacity: .44; }
 .actor__wind i:nth-child(8) { left: 10px; top: -92px; height: 44px; animation-delay: -.66s; opacity: .42; }
 @keyframes wind-up {
-  0% { transform: translate3d(0, 96px, 0) scaleY(.7); opacity: 0; }
-  55% { opacity: .9; }
-  100% { transform: translate3d(0, -104px, 0) scaleY(1.2); opacity: 0; }
+  0% { transform: translate3d(0, 100px, 0) scaleY(.65); opacity: 0; }
+  50% { opacity: .95; }
+  100% { transform: translate3d(-5px, -112px, 0) scaleY(1.25); opacity: 0; }
 }
 
 /* SVG accents inside the character (shared by sky, landing and runner) */
@@ -70,17 +70,20 @@
   transform-box: fill-box; transform-origin: 50% 50%; will-change: transform;
 }
 
-/* Free-fall pose: arched body, scarf snapping, legs spread slightly */
-.actor[data-state="fall"] .leg--l { transform: rotate(-9deg); }
-.actor[data-state="fall"] .leg--r { transform: rotate(10deg); }
-.actor[data-state="fall"] .arm--free { transform: rotate(-6deg); }
+/* Free-fall pose: spread limbs with subtle air-balance micro-movements,
+   scarf snapping and cape flutter driven by CSS keyframes. */
+.actor[data-state="fall"] .leg--l { animation: air-leg-l 2.1s ease-in-out infinite alternate; }
+.actor[data-state="fall"] .leg--r { animation: air-leg-r 2.35s ease-in-out -.45s infinite alternate; }
+.actor[data-state="fall"] .arm--free { animation: air-arm 1.65s ease-in-out -.2s infinite alternate; }
+.actor[data-state="fall"] .arm--mug { animation: air-mug 2.6s ease-in-out -.3s infinite alternate; }
 .actor[data-state="fall"] .scarf-tail--1 { animation: scarf-flap-a .34s ease-in-out infinite alternate; }
 .actor[data-state="fall"] .scarf-tail--2 { animation: scarf-flap-b .38s ease-in-out -.1s infinite alternate; }
 
-/* Parachute pose: upright, legs dangling, gentle scarf drift */
+/* Parachute pose: upright, legs dangling with slow balance corrections */
 .actor[data-state="parachute"] .leg--l { animation: dangle-l 2.8s ease-in-out infinite alternate; }
 .actor[data-state="parachute"] .leg--r { animation: dangle-r 2.8s ease-in-out -.6s infinite alternate; }
-.actor[data-state="parachute"] .arm--free { transform: rotate(-14deg); }
+.actor[data-state="parachute"] .arm--free { animation: chute-arm 2.4s ease-in-out -.2s infinite alternate; }
+.actor[data-state="parachute"] .arm--mug { animation: air-mug 3.1s ease-in-out infinite alternate; }
 .actor[data-state="parachute"] .scarf-tail--1 { animation: scarf-flap-a 1.25s ease-in-out infinite alternate; }
 .actor[data-state="parachute"] .scarf-tail--2 { animation: scarf-flap-b 1.5s ease-in-out -.2s infinite alternate; }
 
@@ -106,6 +109,26 @@
 @keyframes dangle-r {
   from { transform: rotate(5deg); }
   to { transform: rotate(-4deg); }
+}
+@keyframes air-leg-l {
+  from { transform: rotate(-12deg) translateY(-1px); }
+  to { transform: rotate(-4deg) translateY(1px); }
+}
+@keyframes air-leg-r {
+  from { transform: rotate(5deg) translateY(1px); }
+  to { transform: rotate(14deg) translateY(-1px); }
+}
+@keyframes air-arm {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes chute-arm {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(-8deg); }
+}
+@keyframes air-mug {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2.5deg); }
 }
 
 /* Landing stage character: same compact illustration, gentle scarf/steam idle */
@@ -144,7 +167,6 @@
 @media (max-width: 720px) {
   .actor { --aw: 72px; --ah: 84px; }
   .landing__actor { width: 72px; height: 84px; }
-  .actor__svg { filter: drop-shadow(0 10px 12px rgba(3, 10, 28, .3)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

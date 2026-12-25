@@ -1,0 +1,773 @@
+/* ==========================================================================
+   main.js — the free-fall engine for Rupesh Bhagwan Ishi's portfolio.
+   Handles: text splitting, scroll-smoothed altitude, sky cross-fades,
+   cloud parallax, actor waypoints + spring parachute deploy, route flight,
+   hero letter repulsion, card filters, copy-email toast, nav state, intro.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const root = document.documentElement;
+  const body = document.body;
+  const CFG = window.PORTFOLIO || {};
+  const $ = (s, c) => (c || document).querySelector(s);
+  const $$ = (s, c) => Array.prototype.slice.call((c || document).querySelectorAll(s));
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const rampDown = (hi, lo, v) => 1 - smooth(lo, hi, v);   // 1 at >= hi, 0 at <= lo
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+  const REDUCED = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
+  const HOVER = (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) || false;
+  const START_ALT = CFG.startAltitude || 3800;
+  const DEPLOY_ALT = CFG.deployAltitude || 1400;
+
+  const S = {
+    t: 0, sy: window.scrollY || 0, v: 0, alt: START_ALT, pa: 0,
+    px: -9999, py: -9999,
+    ax: 0, ay: 0, ar: 0, as: 1, aInit: false,
+    chute: 0, chuteV: 0, landed: false
+  };
+
+  // cached measurements
+  const M = {
+    vw: 0, vh: 0, maxY: 1, secs: [], knots: [], way: [],
+    clouds: [], stickers: [], rw: [], heroText: null, heroLetters: [],
+    route: null, introRunning: false, introStart: 0
+  };
+
+  // element refs
+  const el = {
+    actor: $('#actor'), actorBody: $('#actorBody'), actorSvg: $('#actorSvg'), actorWind: $('#actorWind'),
+    altBadge: $('#altBadge'), altBadgeVal: $('#altBadgeVal'), altRail: $('#altRail'), hud: $('#hud'),
+    introAlt: $('#introAlt'), toast: $('#toast'),
+    skyStrato: $('.sky__layer--strato'), skyHigh: $('.sky__layer--high'), skyBright: $('.sky__layer--bright'),
+    skySunset: $('.sky__layer--sunset'), skyDusk: $('.sky__layer--dusk'), skyHorizon: $('.sky__horizon'),
+    skySun: $('.sky__sun'), skyStars: $('.sky__stars'),
+    landing: $('#landing'), landingActor: $('#landingActor'), workGrid: $('#workGrid'), contactHead: $('#contactHead'), contactTitle: $('#contactTitle')
+  };
+
+  let art = null; // { chute, body } from ActorArt (sky character)
+  let landArt = null; // the same character, posed on the landing stage at 0 m
+
+  // =========================================================================
+  // 1. Text splitting
+  // =========================================================================
+  function splitHeroLine(elLine) {
+    const text = elLine.dataset.text || elLine.textContent;
+    elLine.textContent = '';
+    Array.from(text).forEach((ch, i) => {
+      if (ch === ' ') { elLine.appendChild(document.createTextNode(' ')); return; }
+      const outer = document.createElement('span');
+      outer.className = 'hl';
+      outer.style.setProperty('--i', i);
+      const inner = document.createElement('span');
+      inner.className = 'hl__in';
+      inner.textContent = ch;
+      outer.appendChild(inner);
+      elLine.appendChild(outer);
+    });
+  }
+
+  function splitLine(elLine) {
+    const text = elLine.dataset.text || elLine.textContent;
+    elLine.dataset.text = text;
+    elLine.textContent = '';
+    let idx = 0;
+    text.split(' ').forEach((word, wi, arr) => {
+      const w = document.createElement('span');
+      w.className = 'w';
+      Array.from(word).forEach((ch) => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = ch;
+        s.style.setProperty('--i', idx);
+        s.style.setProperty('--x', (((idx % 2) ? 1 : -1) * (3 + (idx * 7) % 11)) + 'px');
+        s.style.setProperty('--r', (((idx % 3) - 1) * 5) + 'deg');
+        w.appendChild(s);
+        idx++;
+      });
+      elLine.appendChild(w);
+      if (wi < arr.length - 1) elLine.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function splitWords(elP) {
+    const words = (elP.dataset.wordsText || elP.textContent).trim().split(/\s+/);
+    elP.textContent = '';
+    words.forEach((word, i, arr) => {
+      const s = document.createElement('span');
+      s.className = 'rw';
+      s.textContent = word;
+      elP.appendChild(s);
+      if (i < arr.length - 1) elP.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function initText() {
+    // hero name: letters for the intro slam + cursor repulsion
+    $$('.hero__line[data-split]').forEach(splitHeroLine);
+    // every other headline: per-letter drop-in
+    $$('[data-split]').forEach((node) => {
+      if (node.closest('.hero__name')) return;
+      splitLine(node);
+    });
+    if (el.contactTitle) el.contactTitle.setAttribute('aria-label', "Let's build something real.");
+    const wt = document.getElementById('workTitle');
+    if (wt) wt.setAttribute('aria-label', "Things I've shipped.");
+    // sentence reveals
+    $$('[data-words]').forEach((p) => { p.dataset.wordsText = p.textContent; splitWords(p); });
+  }
+
+  // =========================================================================
+  // 2. Observers — reveal headlines, blocks and cards once
+  // =========================================================================
+  function initObservers() {
+    if (!('IntersectionObserver' in window)) {
+      $$('[data-split], .reveal, .card, .stop').forEach((n) => n.classList.add('is-in', 'is-visible', 'is-on'));
+      return;
+    }
+    const headIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); headIO.unobserve(en.target); }
+      });
+    }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+    $$('[data-split]').forEach((n) => { if (!n.closest('.hero__name')) headIO.observe(n); });
+    if (el.contactHead) headIO.observe(el.contactHead);
+
+    const blockIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('is-visible'); blockIO.unobserve(en.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
+    $$('.reveal, .card').forEach((n) => blockIO.observe(n));
+  }
+
+  // =========================================================================
+  // 3. Work filters
+  // =========================================================================
+  let measureQueued = false;
+  function scheduleMeasure() {
+    if (measureQueued) return;
+    measureQueued = true;
+    requestAnimationFrame(() => {
+      measureQueued = false;
+      measure();
+      if (window.Game && window.Game.resize) window.Game.resize();
+    });
+  }
+
+  function initFilters() {
+    const filters = $$('.filter');
+    const cards = $$('#workGrid .card');
+    filters.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter || 'all';
+        filters.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        cards.forEach((c) => {
+          const match = f === 'all' ? true : f === 'featured' ? c.dataset.featured === 'true' : c.dataset.cat === f;
+          c.classList.toggle('is-filtered', !match);
+          if (match) {
+            c.classList.remove('is-visible');
+            // re-reveal after display flips (transition needs a frame)
+            requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('is-visible')));
+          }
+        });
+        setTimeout(scheduleMeasure, 80);
+      });
+    });
+  }
+
+  // =========================================================================
+  // 4. Copy email + toast
+  // =========================================================================
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('is-on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('is-on'), 2100);
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* fall through to legacy path */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function initCopy() {
+    const btn = $('#copyEmail');
+    if (!btn) return;
+    let timer = 0;
+    const label = btn.textContent;
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || CFG.email || '';
+      const ok = await copyText(email);
+      showToast((ok ? (CFG.copyToast || 'Copied!') : 'Copy failed') + ' ' + email);
+      btn.textContent = ok ? 'Copied!' : 'Press Ctrl+C';
+      clearTimeout(timer);
+      timer = setTimeout(() => { btn.textContent = label; }, 1800);
+    });
+  }
+
+  // =========================================================================
+  // 5. Smooth anchor scrolling + active nav link
+  // =========================================================================
+  function initAnchors() {
+    $$('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href');
+        if (!href || href === '#') return;
+        const id = href.slice(1);
+        const target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        const hudH = el.hud ? el.hud.offsetHeight : 64;
+        const top = id === 'top' ? 0 : Math.max(0, target.getBoundingClientRect().top + (window.scrollY || 0) - hudH - 18);
+        window.scrollTo({ top: id === 'top' ? 0 : top, behavior: REDUCED ? 'auto' : 'smooth' });
+        if (history.replaceState) history.replaceState(null, '', href);
+      });
+    });
+  }
+
+  let activeNav = null;
+  let navEls = [];
+  function initNav() {
+    navEls = $$('.hud__nav a').map((a) => ({ a, id: a.dataset.nav }));
+  }
+  function updateNav() {
+    const probe = S.sy + M.vh * 0.42;
+    let current = null;
+    for (let i = 0; i < M.secs.length; i++) {
+      const s = M.secs[i];
+      if (probe >= s.top) current = s.name;
+    }
+    if (!current) current = 'hero';
+    if (current === activeNav) return;
+    activeNav = current;
+    navEls.forEach(({ a, id }) => {
+      const on = id === current;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  // =========================================================================
+  // 6. Measurement
+  // =========================================================================
+  function measure() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const sy = window.scrollY || 0;
+    M.vw = vw; M.vh = vh;
+    M.maxY = Math.max(1, document.documentElement.scrollHeight - vh);
+    const absTop = (node) => node.getBoundingClientRect().top + sy;
+
+    // sections
+    M.secs = ['hero', 'about', 'work', 'experience', 'contact'].map((name) => {
+      const node = document.getElementById(name);
+      const top = absTop(node);
+      const h = node.offsetHeight;
+      return { name, el: node, top, h, bottom: top + h, center: top + h / 2 };
+    });
+    const sec = (name) => M.secs.find((s) => s.name === name);
+
+    // altitude knots: exact station readings at section tops
+    const raw = [
+      [0, START_ALT],
+      [sec('about').top, 3000],
+      [sec('work').top, 2000],
+      [sec('experience').top, 1000],
+      [sec('contact').top, 260],
+      [M.maxY, 0]
+    ];
+    const knots = [];
+    raw.forEach((k) => {
+      const y = clamp(k[0], 0, M.maxY);
+      if (knots.length && y <= knots[knots.length - 1][0] + 2) return;
+      knots.push([y, k[1]]);
+    });
+    if (knots[knots.length - 1][0] < M.maxY) knots.push([M.maxY, 0]);
+    if (knots[0][0] > 0) knots.unshift([0, START_ALT]);
+    M.knots = knots;
+
+    // actor waypoints (in page-progress space). Compact screens tuck the rider
+    // lower and smaller in the hero so it never covers the role line.
+    const mobile = vw <= 720;
+    const compact = vw <= 900;
+    const tablet = vw <= 1080;
+    const k = mobile ? 0.46 : compact ? 0.62 : tablet ? 0.82 : 1;
+    const hero = sec('hero'), about = sec('about'), work = sec('work'), exp = sec('experience'), contact = sec('contact');
+    const paOf = (y) => clamp(y / M.maxY, 0, 1);
+    const rawWay = compact ? [
+      { y: 0, x: 0.74, y: 0.83, r: -7, s: 0.94 },
+      { y: hero.bottom - vh * 0.62, x: 0.76, y: 0.58, r: 5, s: 0.86 },
+      { y: about.top + about.h * 0.42 - vh * 0.15, x: 0.74, y: 0.52, r: 3, s: 0.82 },
+      { y: work.top + work.h * 0.36 - vh * 0.1, x: 0.72, y: 0.52, r: -4, s: 0.76 },
+      { y: exp.top + exp.h * 0.34 - vh * 0.1, x: 0.74, y: 0.52, r: 5, s: 0.82 },
+      { y: contact.top - vh * 0.05, x: 0.72, y: 0.5, r: 0, s: 0.88 },
+      { y: contact.top + contact.h * 0.4, x: 0.7, y: 0.48, r: 0, s: 0.86 },
+      { y: M.maxY, x: 0.68, y: 0.48, r: 0, s: 0.86 }
+    ] : [
+      { y: 0, x: 0.78, y: 0.58, r: -7, s: 0.94 },
+      { y: hero.bottom - vh * 0.62, x: 0.87, y: 0.46, r: 5, s: 0.86 },
+      { y: about.top + about.h * 0.42 - vh * 0.15, x: 0.885, y: 0.5, r: 3, s: 0.82 },
+      { y: work.top + work.h * 0.36 - vh * 0.1, x: 0.9, y: 0.42, r: -4, s: 0.76 },
+      { y: exp.top + exp.h * 0.34 - vh * 0.1, x: 0.885, y: 0.52, r: 5, s: 0.82 },
+      { y: contact.top - vh * 0.05, x: 0.84, y: 0.5, r: 0, s: 0.88 },
+      { y: contact.top + contact.h * 0.4, x: 0.82, y: 0.48, r: 0, s: 0.86 },
+      { y: M.maxY, x: 0.8, y: 0.5, r: 0, s: 0.86 }
+    ];
+    const way = [];
+    rawWay.forEach((w) => {
+      const at = paOf(w.y);
+      if (way.length && at <= way[way.length - 1].at + 0.004) return;
+      way.push({ at, x: w.x, y: w.y, r: w.r, s: w.s * k });
+    });
+    if (way.length < 2) way.push({ at: 1, x: 0.8, y: 0.5, r: 0, s: 0.86 * k });
+    if (way[way.length - 1].at < 1) way[way.length - 1].at = 1;
+    M.way = way;
+
+    // hero letters: base layout + geometry for repulsion
+    const heroName = $('#heroName');
+    if (heroName) {
+      const r = heroName.getBoundingClientRect();
+      M.heroText = { left: r.left, top: r.top + sy, w: r.width, h: r.height };
+      M.heroLetters = $$('.hl', heroName).map((node) => {
+        const b = node.getBoundingClientRect();
+        const L = node._st || (node._st = { el: node, x: 0, y: 0, vx: 0, vy: 0 });
+        L.bx = b.left - r.left; L.by = b.top - r.top; L.w = b.width; L.h = b.height;
+        return L;
+      });
+    }
+
+    // reveal-word positions (About lead)
+    M.rw = $$('.rw').map((node) => {
+      const r = node.getBoundingClientRect();
+      return { el: node, top: r.top + sy, h: r.height, o: -1 };
+    });
+
+    // clouds: layer centre for parallax + drift params
+    M.clouds = $$('.cloud').map((node) => {
+      const host = node.closest('section') || node.closest('.strip');
+      const hr = host.getBoundingClientRect();
+      return {
+        el: node,
+        cx: hr.top + sy + hr.height / 2,
+        drift: parseFloat(node.dataset.drift) || 24,
+        dur: parseFloat(node.dataset.dur) || 80,
+        sp: parseFloat(node.dataset.sp) || 0.1,
+        phase: parseFloat(node.dataset.phase) || 0,
+        o: -1
+      };
+    });
+
+    // stickers
+    const aboutSec = sec('about');
+    M.stickers = $$('.sticker').map((node) => ({
+      el: node,
+      sp: parseFloat(node.dataset.sp) || 0.1,
+      center: aboutSec.center
+    }));
+
+    // route (desktop only draws the SVG trail; stops work on all sizes)
+    const route = $('#route');
+    if (route) {
+      const rTop = absTop(route);
+      const rH = route.offsetHeight;
+      const R = { top: rTop, h: rH, stops: [], desktop: false };
+      $$('.stop', route).forEach((st) => {
+        const b = st.getBoundingClientRect();
+        const relTop = b.top + sy - rTop;
+        const nodeRel = relTop + Math.min(38, st.offsetHeight * 0.3);
+        const th = clamp((nodeRel - 16) / Math.max(1, rH), 0, 1);
+        if (!st._th) st._th = th;
+        R.stops.push({ el: st, th, on: false });
+      });
+      if (window.innerWidth > 860) {
+        const svg = $('#routeSvg');
+        const dots = $('#routeDots');
+        const trail = $('#routeTrail');
+        const plane = $('#routePlane');
+        if (svg && dots && trail && typeof trail.getTotalLength === 'function') {
+          const w = route.clientWidth;
+          const h = rH;
+          const cx = w / 2;
+          const A = Math.min(26, w * 0.022);
+          const wav = 168;
+          let d = '';
+          for (let y = 0; y <= h; y += 12) {
+            const x = cx + Math.sin((y / wav) * Math.PI) * A;
+            d += (y === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
+          svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+          dots.setAttribute('d', d);
+          trail.setAttribute('d', d);
+          trail.setAttribute('pathLength', '1');
+          trail.style.strokeDasharray = '1';
+          R.desktop = true;
+          R.w = w; R.h = h; R.wav = wav; R.A = A; R.cx = cx;
+          R.path = trail; R.len = Math.max(1, trail.getTotalLength()); R.plane = plane;
+        }
+      }
+      M.route = R;
+    }
+  }
+
+  function altitudeAt(y) {
+    const K = M.knots;
+    if (!K.length) return START_ALT;
+    if (y <= K[0][0]) return K[0][1];
+    for (let i = 1; i < K.length; i++) {
+      if (y <= K[i][0]) {
+        const t = (y - K[i - 1][0]) / Math.max(1, K[i][0] - K[i - 1][0]);
+        return lerp(K[i - 1][1], K[i][1], t);
+      }
+    }
+    return 0;
+  }
+
+  // =========================================================================
+  // 7. Per-frame scenery
+  // =========================================================================
+  let lastAltTxt = '';
+  function frameScenery() {
+    const alt = S.alt;
+    const railP = clamp((START_ALT - alt) / START_ALT, 0, 1);
+    S.pa = clamp(S.sy / M.maxY, 0, 1);
+
+    // sky layers
+    const high = rampDown(3350, 2750, alt);
+    const bright = rampDown(2850, 2250, alt);
+    const sunset = rampDown(1700, 950, alt);
+    const dusk = rampDown(520, 130, alt);
+    const topStars = smooth(3350, 3680, alt);
+
+    if (el.skyHigh) el.skyHigh.style.opacity = high.toFixed(3);
+    if (el.skyBright) el.skyBright.style.opacity = bright.toFixed(3);
+    if (el.skySunset) el.skySunset.style.opacity = sunset.toFixed(3);
+    if (el.skyDusk) el.skyDusk.style.opacity = dusk.toFixed(3);
+    if (el.skyHorizon) el.skyHorizon.style.opacity = clamp(sunset * 0.9 * (1 - dusk * 0.55) + dusk * 0.22, 0, 1).toFixed(3);
+    if (el.skySun) {
+      el.skySun.style.opacity = (clamp(sunset * 1.1, 0, 1) * (1 - dusk * 0.9)).toFixed(3);
+      const sunY = lerp(94, 9, smooth(330, 1500, alt));
+      el.skySun.style.transform = 'translate3d(0,' + sunY.toFixed(2) + 'vh,0)';
+    }
+    if (el.skyStars) el.skyStars.style.opacity = clamp(Math.max(topStars * 0.5, dusk), 0, 1).toFixed(3);
+
+    body.classList.toggle('is-dark', alt > 2540 || alt < 560);
+
+    // HUD badge + rail
+    const altTxt = fmt(alt) + ' m';
+    if (altTxt !== lastAltTxt) {
+      lastAltTxt = altTxt;
+      if (el.altBadgeVal) el.altBadgeVal.textContent = altTxt;
+      if (el.altBadge) el.altBadge.setAttribute('aria-label', 'Altitude: ' + altTxt);
+    }
+    if (el.altRail) el.altRail.style.setProperty('--p', railP.toFixed(4));
+
+    // clouds drift + parallax
+    const mid = S.sy + M.vh * 0.5;
+    for (let i = 0; i < M.clouds.length; i++) {
+      const c = M.clouds[i];
+      if (Math.abs(c.cx - mid) > M.vh * 1.7) continue;
+      const dx = Math.sin((S.t * Math.PI * 2) / c.dur + c.phase) * c.drift;
+      const dy = clamp((mid - c.cx) * c.sp, -200, 200);
+      c.el.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
+    }
+
+    // about stickers
+    for (let i = 0; i < M.stickers.length; i++) {
+      const s = M.stickers[i];
+      const sy = clamp((mid - s.center) * s.sp, -70, 70);
+      s.el.style.setProperty('--sy', sy.toFixed(1) + 'px');
+    }
+
+    // word-by-word lead reveal
+    for (let i = 0; i < M.rw.length; i++) {
+      const w = M.rw[i];
+      if (Math.abs(w.top - mid) > M.vh * 1.6) continue;
+      const t = clamp((S.sy + M.vh * 0.84 - w.top - i * 2.5) / 96, 0, 1);
+      const o = Math.round(lerp(0.2, 1, t) * 100) / 100;
+      if (o !== w.o) { w.o = o; w.el.style.opacity = o; }
+    }
+  }
+
+  function frameRoute() {
+    const R = M.route;
+    if (!R) return;
+    const p = clamp((S.sy + M.vh * 0.78 - R.top) / (R.h + M.vh * 0.33), 0, 1);
+    for (let i = 0; i < R.stops.length; i++) {
+      const st = R.stops[i];
+      const on = p >= st.th;
+      if (on !== st.on) {
+        st.on = on;
+        st.el.classList.toggle('is-on', on);
+      }
+    }
+    if (!R.desktop || !R.path || typeof R.path.getPointAtLength !== 'function') return;
+    R.path.style.strokeDashoffset = (1 - p).toFixed(4);
+    if (R.plane) {
+      const pt = R.path.getPointAtLength(p * R.len);
+      const pt2 = R.path.getPointAtLength(clamp(p * R.len + 10, 0, R.len));
+      const pt1 = R.path.getPointAtLength(clamp(p * R.len - 10, 0, R.len));
+      const ang = Math.atan2(pt2.y - pt1.y, pt2.x - pt1.x) * 180 / Math.PI;
+      R.plane.style.left = pt.x.toFixed(1) + 'px';
+      R.plane.style.top = pt.y.toFixed(1) + 'px';
+      R.plane.style.transform = 'translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg)';
+      R.plane.style.opacity = String(clamp(Math.min(p * 24, (1 - p) * 24), 0, 1));
+    }
+  }
+
+  // =========================================================================
+  // 8. Hero letter repulsion
+  // =========================================================================
+  function frameHeroLetters(dt) {
+    if (REDUCED || !M.heroText || !M.heroLetters.length) return;
+    const HT = M.heroText;
+    const R = 150;
+    for (let i = 0; i < M.heroLetters.length; i++) {
+      const L = M.heroLetters[i];
+      let fx = 0, fy = 0;
+      if (S.px > -5000) {
+        const cx = HT.left + L.bx + L.w / 2;
+        const cy = HT.top + L.by + L.h / 2 - S.sy;
+        const dx = cx - S.px, dy = cy - S.py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (1 - d / R) * 5200;
+          fx = (dx / d) * f; fy = (dy / d) * f;
+        }
+      }
+      const ax = -L.x * 170 - L.vx * 15 + fx;
+      const ay = -L.y * 170 - L.vy * 15 + fy;
+      L.vx += ax * dt; L.vy += ay * dt;
+      L.x += L.vx * dt; L.y += L.vy * dt;
+      if (Math.abs(L.x) < 0.02 && Math.abs(L.y) < 0.02 && Math.abs(L.vx) < 0.05 && Math.abs(L.vy) < 0.05) {
+        if (L.moved !== false) { L.moved = false; L.x = L.y = L.vx = L.vy = 0; L.el.style.transform = ''; }
+        continue;
+      }
+      L.moved = true;
+      L.el.style.transform = 'translate3d(' + L.x.toFixed(2) + 'px,' + L.y.toFixed(2) + 'px,0)';
+    }
+  }
+
+  // =========================================================================
+  // 9. Actor
+  // =========================================================================
+  function actorWay(pa) {
+    const K = M.way;
+    if (!K.length) return { x: 0.78, y: 0.55, r: 0, s: 0.9 };
+    if (pa <= K[0].at) return K[0];
+    for (let i = 1; i < K.length; i++) {
+      if (pa <= K[i].at) {
+        const a = K[i - 1], b = K[i];
+        let t = (pa - a.at) / Math.max(1e-6, b.at - a.at);
+        t = t * t * (3 - 2 * t);
+        return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), r: lerp(a.r, b.r, t), s: lerp(a.s, b.s, t) };
+      }
+    }
+    return K[K.length - 1];
+  }
+
+  function frameActor(dt) {
+    const alt = S.alt;
+    const w = actorWay(S.pa);
+
+    // Parachute: opens at DEPLOY_ALT with an under-damped spring (bounce).
+    const wantChute = alt <= DEPLOY_ALT && alt > 0 ? 1 : 0;
+    S.chuteV += ((wantChute - S.chute) * 95 - S.chuteV * 9.5) * dt;
+    S.chute += S.chuteV * dt;
+    if (S.chute < 0) { S.chute = 0; S.chuteV = 0; }
+    const chuteOpen = clamp(S.chute, 0, 1.2);
+
+    // sway
+    const sway = REDUCED ? 0 : (chuteOpen > 0.3 ? Math.sin(S.t * 1.55) * 2.4 : Math.sin(S.t * 1.1) * 4.6);
+    const lean = clamp(S.v * 0.0022, -7, 7);
+    const tx = w.x * M.vw;
+    const ty = w.y * M.vh;
+
+    if (!S.aInit) { S.ax = tx; S.ay = ty; S.ar = w.r; S.as = w.s; S.aInit = true; }
+    const k = 1 - Math.exp(-dt * 7.5);
+    S.ax = lerp(S.ax, tx, k);
+    S.ay = lerp(S.ay, ty, k);
+    S.ar = lerp(S.ar, w.r, k);
+    S.as = lerp(S.as, w.s, k);
+
+    // Keep the head (and an open canopy) inside the viewport on short screens.
+    const bodyTop = 250;
+    const chuteTop = 132 + 292 * clamp(chuteOpen, 0, 1.2);
+    const topExtent = lerp(bodyTop, chuteTop, clamp(S.chute, 0, 1)) * S.as;
+    const drawAy = Math.max(S.ay, topExtent + 16);
+
+    // fade out as the solid ground strip takes over
+    const gone = alt < 190;
+    if (el.actor) {
+      if (gone !== S.gone) { S.gone = gone; el.actor.classList.toggle('is-gone', gone); }
+      el.actor.style.transform =
+        'translate3d(' + S.ax.toFixed(2) + 'px,' + drawAy.toFixed(2) + 'px,0) rotate(' + (S.ar + sway + (chuteOpen > 0.3 ? lean * 0.4 : lean)).toFixed(2) + 'deg) scale(' + S.as.toFixed(4) + ')';
+    }
+
+    if (art) {
+      // chute springs open from the shoulders
+      const cs = 0.18 + 0.82 * chuteOpen;
+      art.chute.setAttribute('transform', 'translate(0 -132) scale(' + cs.toFixed(4) + ') translate(0 132)');
+      art.chute.style.opacity = clamp(S.chute * 1.8, 0, 1).toFixed(3);
+
+      // body bob + tilt
+      const bob = REDUCED ? 0 : chuteOpen > 0.3 ? Math.sin(S.t * 1.5) * 5 : Math.sin(S.t * 2.1) * 8;
+      const tilt = REDUCED ? 0 : chuteOpen > 0.3 ? Math.sin(S.t * 1.1 + 0.6) * 2.5 : Math.sin(S.t * 1.7) * 3.5;
+      art.body.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ') rotate(' + tilt.toFixed(2) + ' 0 -110)');
+    }
+
+    // wind streaks react to descent speed (only while free-falling)
+    if (el.actorWind) {
+      const windOp = REDUCED ? 0 : (1 - chuteOpen) * clamp(Math.abs(S.v) / 1500, 0, 1) * (alt > DEPLOY_ALT ? 1 : 0.35);
+      el.actorWind.style.opacity = windOp.toFixed(3);
+      if (el.actor) el.actor.dataset.state = chuteOpen > 0.5 ? 'parachute' : 'fall';
+    }
+  }
+
+  // =========================================================================
+  // 10. Landing banner
+  // =========================================================================
+  function frameLanding() {
+    if (!el.landing) return;
+    const r = el.landing.getBoundingClientRect();
+    const landed = r.top < M.vh * 0.86;
+    if (landed !== S.landed) {
+      S.landed = landed;
+      el.landing.classList.toggle('is-landed', landed);
+    }
+  }
+
+  // =========================================================================
+  // 11. Intro + tick
+  // =========================================================================
+  function endIntro() {
+    if (!M.introRunning) return;
+    M.introRunning = false;
+    root.classList.remove('has-intro', 'intro-run');
+    scheduleMeasure();
+  }
+
+  function startIntro() {
+    if (REDUCED) { root.classList.remove('has-intro'); return; }
+    if (Math.abs(window.scrollY || 0) > 12) { endIntro(); return; }
+    root.classList.add('has-intro', 'intro-run');
+    M.introRunning = true;
+    M.introStart = performance.now();
+    setTimeout(endIntro, 3450);
+  }
+
+  function frameIntro(now) {
+    if (!M.introRunning || !el.introAlt) return;
+    const p = clamp((now - M.introStart) / 840, 0, 1);
+    const a = START_ALT * (1 - Math.pow(1 - p, 2.2));
+    el.introAlt.textContent = fmt(a) + ' m';
+  }
+
+  let lastNow = 0;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!lastNow) lastNow = now;
+    let dt = (now - lastNow) / 1000;
+    lastNow = now;
+    if (dt > 0.05) dt = 0.05;
+    if (dt <= 0) dt = 0.016;
+    S.t += dt;
+
+    frameIntro(now);
+
+    const target = window.scrollY || window.pageYOffset || 0;
+    const prev = S.sy;
+    if (REDUCED) {
+      S.sy = target;
+    } else {
+      S.sy = lerp(S.sy, target, 1 - Math.exp(-dt * 9));
+      if (Math.abs(target - S.sy) < 0.06) S.sy = target;
+    }
+    S.v = (S.sy - prev) / dt;
+    S.alt = altitudeAt(S.sy);
+
+    frameScenery();
+    frameRoute();
+    frameHeroLetters(dt);
+    frameActor(dt);
+    frameLanding();
+    updateNav();
+  }
+
+  // =========================================================================
+  // 12. Boot
+  // =========================================================================
+  function boot() {
+    if (window.Covers) { window.Covers.init(); window.Covers.stickers(); }
+    if (window.Sky) window.Sky.init();
+
+    initText();
+    initObservers();
+    initFilters();
+    initCopy();
+    initAnchors();
+    initNav();
+
+    if (window.ActorArt && el.actorSvg) art = window.ActorArt.build(el.actorSvg, { uid: 'sky' });
+    if (window.ActorArt && el.landingActor) {
+      landArt = window.ActorArt.build(el.landingActor, { uid: 'land', noChute: true, viewBox: '-150 -300 380 480' });
+    }
+
+    // pointer for hero letters
+    if (HOVER) {
+      window.addEventListener('pointermove', (e) => { S.px = e.clientX; S.py = e.clientY; }, { passive: true });
+      document.addEventListener('pointerleave', () => { S.px = -9999; S.py = -9999; });
+    }
+
+    // measure now, after fonts load, and on resize
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMeasure);
+    window.addEventListener('load', scheduleMeasure);
+    window.addEventListener('resize', scheduleMeasure);
+    window.addEventListener('orientationchange', scheduleMeasure);
+
+    // skip the opening sequence as soon as the visitor interacts
+    const skip = () => { if (M.introRunning) endIntro(); };
+    ['wheel', 'touchstart', 'keydown'].forEach((n) => window.addEventListener(n, skip, { passive: true }));
+
+    // hero letters start at real position even when the page opens mid-scroll
+    S.sy = window.scrollY || 0;
+    S.alt = altitudeAt(S.sy);
+
+    // first paint, then intro
+    frameScenery();
+    frameActor(0.016);
+    requestAnimationFrame(() => {
+      measure();
+      startIntro();
+    });
+    requestAnimationFrame(tick);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

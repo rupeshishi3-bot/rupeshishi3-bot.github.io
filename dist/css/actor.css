@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Portfolio in Free Fall — actor.css
+   The fixed falling character: placement, wind streaks, SVG accents.
+   ========================================================================== */
+.actor {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 1;
+  pointer-events: none; will-change: transform, opacity;
+  transform: translate3d(78vw, 58vh, 0);
+  transition: opacity .45s ease;
+}
+.actor__intro { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.actor__body { position: absolute; left: 0; top: 0; width: 360px; height: 630px; margin: -315px 0 0 -180px; }
+.actor__svg { width: 360px; height: 630px; overflow: visible; filter: drop-shadow(0 26px 34px rgba(3, 10, 28, .34)); }
+
+/* Wind streaks: air rushing up past the falling character */
+.actor__wind { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .5s ease; }
+.actor__wind i {
+  position: absolute; display: block; width: 3px; border-radius: 99px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .72) 55%, rgba(255, 255, 255, 0));
+  animation: wind-up .64s linear infinite;
+  will-change: transform, opacity;
+}
+.actor__wind i:nth-child(1) { left: -158px; top: -150px; height: 130px; animation-delay: -.10s; opacity: .55; }
+.actor__wind i:nth-child(2) { left: -118px; top: 10px; height: 96px; animation-delay: -.38s; opacity: .5; }
+.actor__wind i:nth-child(3) { left: -70px; top: -190px; height: 150px; animation-delay: -.52s; opacity: .45; }
+.actor__wind i:nth-child(4) { left: 86px; top: 40px; height: 110px; animation-delay: -.22s; opacity: .5; }
+.actor__wind i:nth-child(5) { left: 138px; top: -170px; height: 140px; animation-delay: -.44s; opacity: .55; }
+.actor__wind i:nth-child(6) { left: 168px; top: -40px; height: 90px; animation-delay: -.06s; opacity: .45; }
+.actor__wind i:nth-child(7) { left: -6px; top: 120px; height: 100px; animation-delay: -.30s; opacity: .4; }
+.actor__wind i:nth-child(8) { left: 34px; top: -240px; height: 120px; animation-delay: -.58s; opacity: .4; }
+@keyframes wind-up {
+  0% { transform: translateY(170px) scaleY(.7); opacity: 0; }
+  55% { opacity: .85; }
+  100% { transform: translateY(-240px) scaleY(1.25); opacity: 0; }
+}
+
+/* SVG accents inside the character */
+.actor__svg .steam, .landing__actor .steam {
+  fill: none; stroke: rgba(255, 255, 255, .82); stroke-width: 4; stroke-linecap: round;
+  animation: steam-rise 1.9s ease-in-out infinite;
+}
+.actor__svg .steam--2, .landing__actor .steam--2 { animation-delay: -.65s; stroke: rgba(255, 255, 255, .58); }
+.actor__svg .steam--3, .landing__actor .steam--3 { animation-delay: -1.25s; stroke: rgba(255, 255, 255, .42); }
+@keyframes steam-rise {
+  0% { opacity: 0; transform: translateY(10px); }
+  35% { opacity: .9; }
+  100% { opacity: 0; transform: translate(6px, -26px); }
+}
+.actor__svg .eye, .landing__actor .eye { animation: actor-blink 4.8s ease-in-out infinite; }
+@keyframes actor-blink { 0%, 93%, 100% { opacity: 1; } 96% { opacity: .1; } }
+
+/* When the landing strip rises the actor steps out of the way (JS toggles) */
+.actor.is-gone { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .actor__wind i, .actor__svg .steam, .actor__svg .eye, .landing__actor .steam, .landing__actor .eye { animation: none; }
+  .landing.is-landed .landing__actor { opacity: 1; transform: none; }
+  .landing__shadow { opacity: 1; transform: translateX(-50%); }
+}

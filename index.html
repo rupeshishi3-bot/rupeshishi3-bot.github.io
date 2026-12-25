@@ -1,18 +1,592 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rupesh Bhagwan Ishi | AI Web Developer & Digital Architect</title>
-    <meta name="description" content="Cinematic animated character portfolio of Rupesh Bhagwan Ishi, AI Web Developer & Digital Architect." />
-    <meta property="og:title" content="Rupesh Bhagwan Ishi | AI Web Developer & Digital Architect" />
-    <meta property="og:description" content="Cinematic animated character portfolio of Rupesh Bhagwan Ishi, AI Web Developer & Digital Architect." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rupesh Bhagwan Ishi — AI Web Developer &amp; Digital Architect</title>
+  <meta name="description" content="Portfolio in free fall — the work of Rupesh Bhagwan Ishi, AI Web Developer &amp; Digital Architect. 12 projects including PrintWise, ATMOS, ATS X-Ray, DocReady, ProjectFlows and Rupesh Ishi Typing. Scroll from 3,800 m to the ground.">
+  <meta name="author" content="Rupesh Bhagwan Ishi">
+  <meta name="theme-color" content="#0a2a5e">
+  <meta property="og:title" content="Rupesh Bhagwan Ishi — AI Web Developer &amp; Digital Architect">
+  <meta property="og:description" content="A portfolio in free fall. Scroll from 3,800 m to the ground through my work and land with a playable mini-game.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rupeshishi3-bot.github.io/">
+  <meta property="og:site_name" content="Rupesh Bhagwan Ishi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rupesh Bhagwan Ishi — AI Web Developer &amp; Digital Architect">
+  <meta name="twitter:description" content="A portfolio in free fall — 12 projects, from 3,800 m down to the ground.">
+  <link rel="canonical" href="https://rupeshishi3-bot.github.io/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5a2b'/%3E%3Cpath d='M24 22 12 32l12 10M40 22l12 10-12 10M35 16l-6 32' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/actor.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Arms the opening sequence before first paint; if the main script never starts it, the page still shows. -->
+  <script>
+    (function (d) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('has-intro');
+      setTimeout(function () { if (!d.classList.contains('intro-run')) d.classList.remove('has-intro'); }, 4000);
+    })(document.documentElement);
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Rupesh Bhagwan Ishi",
+    "jobTitle": "AI Web Developer & Digital Architect",
+    "url": "https://rupeshishi3-bot.github.io/",
+    "email": "mailto:ishibhagwan@gmail.com",
+    "address": { "@type": "PostalAddress", "addressRegion": "Maharashtra", "addressCountry": "IN" },
+    "sameAs": ["https://github.com/rupeshishi3-bot"],
+    "knowsAbout": ["AI Web Development", "AI Prompt Engineering", "Progressive Web Apps", "SaaS Products", "UI/UX Design", "Firebase", "JavaScript", "TypeScript", "React"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
 
+  <!-- Opening sequence: a climb through cloud, then the name slams in and the character drops into frame -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__fog"></div>
+    <i class="intro__cloud" style="--i:0;--x:-18vw;--w:86vw"></i>
+    <i class="intro__cloud" style="--i:1;--x:38vw;--w:92vw"></i>
+    <i class="intro__cloud" style="--i:2;--x:-30vw;--w:110vw"></i>
+    <i class="intro__cloud" style="--i:3;--x:22vw;--w:100vw"></i>
+    <i class="intro__cloud" style="--i:4;--x:-8vw;--w:120vw"></i>
+    <div class="intro__alt mono"><span class="intro__alt-cap">altitude</span><span class="intro__alt-num" id="introAlt">0 m</span></div>
+    <i class="intro__bar intro__bar--t"></i>
+    <i class="intro__bar intro__bar--b"><span class="intro__cap mono">A portfolio in free fall</span></i>
+  </div>
+
+  <!-- One fixed sky moves from the stratosphere down to golden hour and night at ground level -->
+  <div class="sky" aria-hidden="true">
+    <div class="sky__layer sky__layer--strato"></div>
+    <div class="sky__layer sky__layer--high"></div>
+    <div class="sky__layer sky__layer--bright"></div>
+    <div class="sky__layer sky__layer--sunset"></div>
+    <div class="sky__layer sky__layer--dusk"></div>
+    <div class="sky__horizon"></div>
+    <div class="sky__sun"></div>
+    <div class="sky__stars"></div>
+  </div>
+
+  <!-- Fixed HUD: brand, section links and the live altitude badge -->
+  <header class="hud" id="hud">
+    <a class="hud__brand" href="#top" aria-label="Rupesh Bhagwan Ishi — back to top">
+      <span class="hud__mark mono" aria-hidden="true">&lt;/&gt;</span>
+      <span class="hud__name">Rupesh Bhagwan Ishi</span>
+    </a>
+    <nav class="hud__nav" aria-label="Sections">
+      <a href="#about" data-nav="about">About</a>
+      <a href="#work" data-nav="work">Work</a>
+      <a href="#experience" data-nav="experience">Experience</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+    <div class="hud__alt" id="altBadge" title="Live altitude — scroll to descend" aria-label="Altitude: 3,800 metres">
+      <span class="hud__alt-ico" aria-hidden="true"><i></i></span>
+      <span class="hud__alt-txt mono"><span class="hud__alt-cap">alt</span><span class="hud__alt-val" id="altBadgeVal">3,800 m</span></span>
+    </div>
+  </header>
+
+  <!-- Vertical altimeter rail (desktop) -->
+  <aside class="alt" id="altRail" aria-hidden="true">
+    <span class="alt__cap mono">3,800 m</span>
+    <div class="alt__rail">
+      <span class="alt__mark"></span>
+    </div>
+    <span class="alt__cap alt__cap--bot mono">0 m</span>
+  </aside>
+
+  <main id="top">
+    <!-- ============================== HERO · 3,800 m ============================== -->
+    <section class="hero" id="hero" aria-label="Introduction">
+      <div class="clouds" data-clouds="hero" aria-hidden="true"></div>
+      <p class="hero__eyebrow mono"><span class="hero__eyebrow-dot" aria-hidden="true"></span>ALT 3,800 m · STRATOSPHERE · SKYDIVE ACTIVE</p>
+      <h1 class="hero__name" id="heroName" aria-label="Rupesh Bhagwan Ishi">
+        <span class="hero__line hero__line--1" data-split data-text="RUPESH" aria-hidden="true"></span>
+        <span class="hero__line hero__line--2" data-split data-text="BHAGWAN ISHI" aria-hidden="true"></span>
+      </h1>
+      <div class="clouds clouds--front" data-clouds="heroFront" aria-hidden="true"></div>
+      <p class="hero__role mono"><span class="hero__codemark" aria-hidden="true">&lt;/&gt;</span> <span class="hero__role-text">AI Web Developer &amp; Digital Architect</span> <span class="hero__role-dash" aria-hidden="true">—</span> <span class="hero__role-sub">A portfolio in free fall</span></p>
+      <p class="hero__hint mono">Scroll to jump <span class="hero__hint-arrow" aria-hidden="true">↓</span></p>
+      <div class="hero__status mono"><i class="dot dot--live" aria-hidden="true"></i>Available for freelance &amp; collaborative projects</div>
+    </section>
+
+    <!-- ============================== STATION 1 · ABOUT · 3,000 m ============================== -->
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <div class="clouds" data-clouds="about" aria-hidden="true"></div>
+      <div class="stickers" id="stickers" aria-hidden="true"></div>
+      <div class="about__inner">
+        <p class="label mono about__label"><span class="label__station">Station 01</span> About me <span class="label__alt">3,000 m</span></p>
+        <h2 class="about__title" id="aboutTitle">
+          <span class="about__title-line" data-split data-text="Human creativity."></span>
+          <span class="about__title-line about__title-line--dim" data-split data-text="Machine speed."></span>
+        </h2>
+
+        <p class="about__lead" data-words>I am Rupesh Bhagwan Ishi — an enthusiastic AI Web Developer &amp; Digital Architect who turns complex workflows into lightning-fast, intuitive digital experiences.</p>
+
+        <div class="about__card glass reveal" id="aboutCard">
+          <div class="about__card-glow" aria-hidden="true"></div>
+          <div class="about__bio">
+            <p>I specialise in building intelligent, high-performance web applications, SaaS platforms and progressive web apps. With a deep passion for seamless UI/UX and cutting-edge AI prompt engineering, I pair human creativity with machine intelligence to ship products that feel effortless.</p>
+            <p>From structured prompt pipelines to AI-integrated web systems, I translate machine intelligence into functional digital experiences. My approach is simple: build products that solve real problems, iterate transparently, and make technology feel effortless. <strong>Real products. Honest code. Relentless iteration.</strong></p>
+          </div>
+
+          <dl class="about__facts">
+            <div class="fact"><dt class="mono">Based in</dt><dd>Maharashtra, India</dd></div>
+            <div class="fact"><dt class="mono">Focus</dt><dd>AI · Web · Digital products</dd></div>
+            <div class="fact"><dt class="mono">Currently</dt><dd>Student &amp; independent builder</dd></div>
+            <div class="fact"><dt class="mono">Status</dt><dd><i class="dot dot--live" aria-hidden="true"></i>Open to work &amp; collaborations</dd></div>
+          </dl>
+
+          <div class="about__stack">
+            <p class="about__stack-label mono">Core tech stack</p>
+            <ul class="pills" aria-label="Core tech stack">
+              <li class="pill">HTML5</li><li class="pill">CSS3</li><li class="pill">JavaScript (ES6+)</li><li class="pill">TypeScript</li><li class="pill">React</li><li class="pill">Tailwind CSS</li><li class="pill">Firebase</li><li class="pill">PWA</li><li class="pill">AI Prompt Engineering</li><li class="pill">LocalStorage</li><li class="pill">Git &amp; GitHub</li><li class="pill">Cloudflare Workers</li><li class="pill">Cloud Run</li><li class="pill">Vercel</li>
+            </ul>
+          </div>
+
+          <div class="about__actions">
+            <a class="btn btn--ink" href="#work"><span>See what I&rsquo;ve built</span> <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--ghost" href="resume.pdf" download="Rupesh-Ishi-Resume.pdf" id="resume-btn"><span>Download résumé</span> <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <p class="about__quote mono">&ldquo;AI is not a substitute. It&rsquo;s a force multiplier.&rdquo; &mdash; my build philosophy</p>
+      </div>
+    </section>
+
+    <!-- ============================== STATION 2 · WORK · 2,000 m ============================== -->
+    <section class="work" id="work" aria-labelledby="workTitle">
+      <div class="clouds" data-clouds="work" aria-hidden="true"></div>
+      <header class="work__head">
+        <div>
+          <p class="label mono work__label"><span class="label__station">Station 02</span> Selected work <span class="label__alt">2,000 m</span></p>
+          <h2 class="title work__title" id="workTitle" data-split data-text="Things I've shipped."></h2>
+        </div>
+        <p class="work__blurb">Ten live products and experiments — web apps, AI utilities and developer tools — plus two builds from my résumé. Every card carries its real status and links.</p>
+      </header>
+
+      <div class="filters" role="toolbar" aria-label="Filter projects">
+        <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span>12</span></button>
+        <button class="filter" type="button" data-filter="featured" aria-pressed="false">Featured <span>5</span></button>
+        <button class="filter" type="button" data-filter="web" aria-pressed="false">Web Apps <span>5</span></button>
+        <button class="filter" type="button" data-filter="dev" aria-pressed="false">Developer Tools <span>3</span></button>
+        <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI Utilities <span>4</span></button>
+      </div>
+
+      <div class="cards" id="workGrid">
+        <article class="card" data-cat="web" data-featured="true" data-project="printwise" data-live="true" style="--rot:-3.2deg;--dy:46px;--n:0;--tape:-4deg;--accent-c:#ff7a45">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="printwise" role="img" aria-label="PrintWise PDF toolkit illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--active"><i></i>Active Preview</span><span class="card__cat mono">Web App</span></div>
+              <h3 class="card__title">PrintWise PDF Toolkit</h3>
+              <p class="card__text">All-in-one, 100% in-browser PDF &amp; document toolkit — merge, split, compress, convert, rotate, watermark, OCR and print N-up to save paper. Files never leave your device.</p>
+              <p class="card__highlight mono">10 PDF tools · zero uploads · 100% private</p>
+              <ul class="card__tags"><li>React</li><li>TypeScript</li><li>pdf-lib</li><li>OCR</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://printwise.app/" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/printwise" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="web" data-featured="true" data-project="atmos" data-live="true" style="--rot:2.4deg;--dy:0px;--n:1;--tape:3deg;--accent-c:#4cc9f0">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="atmos" role="img" aria-label="ATMOS weather telemetry illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--active"><i></i>Active Preview</span><span class="card__cat mono">Web App</span></div>
+              <h3 class="card__title">ATMOS</h3>
+              <p class="card__text">Minimalist atmospheric telemetry and real-time weather analytics with dynamic meteorological visuals and instant, geo-located forecasts.</p>
+              <p class="card__highlight mono">Geo-located forecasts · colour-shifting skies</p>
+              <ul class="card__tags"><li>JavaScript</li><li>OpenWeather API</li><li>Geolocation</li><li>CSS Animations</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://rupeshishi3-bot.github.io/Atmos.in/" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/Atmos.in" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ai" data-featured="true" data-project="ats-x-ray" data-live="true" style="--rot:-1.6deg;--dy:78px;--n:2;--tape:-2deg;--accent-c:#8b5cf6">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="ats-x-ray" role="img" aria-label="ATS X-Ray resume parser illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--active"><i></i>Active Preview</span><span class="card__cat mono">AI Utility</span></div>
+              <h3 class="card__title">ATS X-Ray</h3>
+              <p class="card__text">Transparent resume parser and ATS compatibility diagnostic that exposes parsing obstacles, hidden tables and keyword coverage gaps before you apply.</p>
+              <p class="card__highlight mono">Readability scores · hidden-table traps · keyword gaps</p>
+              <ul class="card__tags"><li>Document Parser</li><li>NLP Heuristics</li><li>TypeScript</li><li>PDF Analysis</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://ats-x-ray-transparent-resume-parser.ai.studio/" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="web" data-featured="true" data-project="docready" data-live="true" style="--rot:3deg;--dy:20px;--n:0;--tape:4deg;--accent-c:#22c55e">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="docready" role="img" aria-label="DocReady document checklist illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--active"><i></i>Active Preview</span><span class="card__cat mono">Web App</span></div>
+              <h3 class="card__title">DocReady</h3>
+              <p class="card__text">Document readiness checklist and compliance guide that verifies paperwork against exact submission standards — so nothing gets sent back.</p>
+              <p class="card__highlight mono">Multi-criteria checklist · instant validation</p>
+              <ul class="card__tags"><li>React</li><li>Form Logic</li><li>Checklist Engine</li><li>PWA</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://docready.ai.studio/#purpose-section" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/Docready" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="dev" data-featured="true" data-project="projectflows" data-live="false" style="--rot:-2.2deg;--dy:64px;--n:1;--tape:-3deg;--accent-c:#f59e0b">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="projectflows" role="img" aria-label="ProjectFlows workflow graph illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--verify"><i></i>Under Verification</span><span class="card__cat mono">Developer Tool</span></div>
+              <h3 class="card__title">ProjectFlows</h3>
+              <p class="card__text">Workflow dependency map and roadmap engine for coordinating project milestones and parallel sprint tasks, with an interactive graph view.</p>
+              <p class="card__highlight mono">Interactive milestone graphs · dependency tracking</p>
+              <ul class="card__tags"><li>React</li><li>Workflow Graph</li><li>State Management</li><li>SVG</li></ul>
+              <div class="card__links">
+                <span class="card__link card__link--off" aria-disabled="true">Demo under verification</span>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/Projectflows-" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ai" data-featured="false" data-project="60sec-news" data-live="true" style="--rot:3.4deg;--dy:10px;--n:2;--tape:2deg;--accent-c:#ef4444">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="60sec-news" role="img" aria-label="60Sec News briefing service illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--verify"><i></i>Cloud Run Service</span><span class="card__cat mono">AI Utility</span></div>
+              <h3 class="card__title">60Sec News</h3>
+              <p class="card__text">Rapid 60-second news digestion and AI briefing service, deployed as a containerised microservice on Google Cloud Run.</p>
+              <p class="card__highlight mono">Concise AI roundups · refreshed on a schedule</p>
+              <ul class="card__tags"><li>Google Cloud Run</li><li>Node.js</li><li>AI Summarization</li><li>REST</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://service-60sec-news-881179795897.asia-southeast1.run.app/" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="dev" data-featured="false" data-project="proofstack" data-live="true" style="--rot:1.8deg;--dy:42px;--n:0;--tape:-3deg;--accent-c:#a78bfa">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="proofstack" role="img" aria-label="ProofStack social proof widget illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--partial"><i></i>Partially Built</span><span class="card__cat mono">Developer Tool</span></div>
+              <h3 class="card__title">ProofStack</h3>
+              <p class="card__text">Social proof widget studio for capturing and displaying authentic user endorsements as embeddable verification badges.</p>
+              <p class="card__highlight mono">Embeddable badges · verification flow in progress</p>
+              <ul class="card__tags"><li>Next.js</li><li>Vercel</li><li>Tailwind CSS</li><li>API Integration</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://proofstack-gamma.vercel.app/" target="_blank" rel="noopener">Live preview <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/Proofstack" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="dev" data-featured="false" data-project="stackradar" data-live="true" style="--rot:-3deg;--dy:0px;--n:1;--tape:4deg;--accent-c:#14b8a6">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="stackradar" role="img" aria-label="StackRadar technology radar illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--fix"><i></i>Needs Fixes</span><span class="card__cat mono">Developer Tool</span></div>
+              <h3 class="card__title">StackRadar</h3>
+              <p class="card__text">Architecture radar and technical stack analyser deployed on the Cloudflare Workers edge network to evaluate engineering choices.</p>
+              <p class="card__highlight mono">Edge-rendered tech radar · worker routes being patched</p>
+              <ul class="card__tags"><li>Cloudflare Workers</li><li>Edge Computing</li><li>TypeScript</li><li>Radar Chart</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://stackradar.rupeshishi3.workers.dev/" target="_blank" rel="noopener">Live preview <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/stackradar" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ai" data-featured="false" data-project="nexus-ai" data-live="true" style="--rot:2.2deg;--dy:56px;--n:2;--tape:-2deg;--accent-c:#3b82f6">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="nexus-ai" role="img" aria-label="NEXUS AI tools directory illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--fix"><i></i>Needs Fixes</span><span class="card__cat mono">AI Utility</span></div>
+              <h3 class="card__title">NEXUS AI Tools</h3>
+              <p class="card__text">Curated intelligence portal and developer directory aggregating specialised AI utilities, APIs and generative models in one place.</p>
+              <p class="card__highlight mono">AI utility directory · UI &amp; routes being updated</p>
+              <ul class="card__tags"><li>JavaScript</li><li>HTML5</li><li>AI Directory</li><li>CSS Grid</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://rupeshishi3-bot.github.io/nexus.ai/" target="_blank" rel="noopener">Live preview <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/nexus.ai" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="web" data-featured="false" data-project="typing-website" data-live="true" style="--rot:-1.4deg;--dy:22px;--n:0;--tape:3deg;--accent-c:#eab308">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="typing-website" role="img" aria-label="Rupesh Ishi Typing platform illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--rebuild"><i></i>Being Rebuilt</span><span class="card__cat mono">Web App</span></div>
+              <h3 class="card__title">Rupesh Ishi Typing</h3>
+              <p class="card__text">Minimalist, customisable Monkeytype-inspired typing platform with live WPM and accuracy, smooth caret, multiple modes, themes and personal stats.</p>
+              <p class="card__highlight mono">Live keystroke metrics · custom tests · error analysis</p>
+              <ul class="card__tags"><li>JavaScript</li><li>HTML5</li><li>Web Audio</li><li>LocalStorage</li></ul>
+              <div class="card__links">
+                <a class="card__link card__link--live" href="https://rupeshishi3-bot.github.io/Typing-Website-by-Rupesh-Ishi/" target="_blank" rel="noopener">Live demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="card__link" href="https://github.com/rupeshishi3-bot/Typing-Website-by-Rupesh-Ishi" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="ai" data-featured="false" data-project="toolverse-ai" data-live="false" style="--rot:3.2deg;--dy:46px;--n:1;--tape:-4deg;--accent-c:#f472b6">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="toolverse-ai" role="img" aria-label="ToolVerse AI productivity suite illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--resume"><i></i>Résumé Highlight</span><span class="card__cat mono">AI Utility</span></div>
+              <h3 class="card__title">ToolVerse AI</h3>
+              <p class="card__text">AI-inspired productivity and tools platform from my résumé — smart calculators, a notes system, Pomodoro timer, QR generator, password generator and a premium SaaS-style UI.</p>
+              <p class="card__highlight mono">Calculators · notes · Pomodoro · QR &amp; password tools</p>
+              <ul class="card__tags"><li>JavaScript</li><li>HTML5</li><li>CSS3</li><li>LocalStorage</li></ul>
+              <div class="card__links">
+                <span class="card__link card__link--off" aria-disabled="true">Résumé build · demo not public</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-cat="web" data-featured="false" data-project="futuristic-portfolio" data-live="false" style="--rot:-2.4deg;--dy:6px;--n:2;--tape:2deg;--accent-c:#fb7185">
+          <div class="card__inner">
+            <span class="card__tape" aria-hidden="true"></span>
+            <div class="card__cover" data-cover="futuristic-portfolio" role="img" aria-label="Futuristic portfolio website illustration"></div>
+            <div class="card__body">
+              <div class="card__meta"><span class="status status--resume"><i></i>Résumé Highlight</span><span class="card__cat mono">Web App</span></div>
+              <h3 class="card__title">Futuristic Portfolio</h3>
+              <p class="card__text">Premium cinematic portfolio experience from my résumé — luxury UI, advanced animations, interactive sections and futuristic web architecture.</p>
+              <p class="card__highlight mono">Cinematic UI · advanced animation · interactive sections</p>
+              <ul class="card__tags"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Canvas</li></ul>
+              <div class="card__links">
+                <span class="card__link card__link--off" aria-disabled="true">Résumé build · superseded by this site</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <noscript><p class="work__noscript">Enable JavaScript to see the interactive project cards, or browse everything on <a href="https://github.com/rupeshishi3-bot">GitHub</a>.</p></noscript>
+    </section>
+
+    <!-- ============================== STATION 3 · EXPERIENCE & SKILLS · 1,000 m ============================== -->
+    <section class="exp" id="experience" aria-labelledby="expTitle">
+      <div class="clouds" data-clouds="experience" aria-hidden="true"></div>
+      <header class="exp__head">
+        <p class="label mono exp__label"><span class="label__station">Station 03</span> Experience &amp; skills <span class="label__alt">1,000 m</span></p>
+        <h2 class="title title--ink" id="expTitle" data-split data-text="The route so far."></h2>
+        <p class="exp__blurb">Independent web developer, student and relentless builder — turning curiosity about AI and the web into shipped, working software.</p>
+      </header>
+
+      <div class="route" id="route">
+        <svg class="route__svg" id="routeSvg" aria-hidden="true"><path class="route__dots" id="routeDots"></path><path class="route__trail" id="routeTrail"></path></svg>
+        <div class="route__plane" id="routePlane" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M3 20 37 6 27 35l-8-11z" fill="#fff" stroke="#14161a" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 24 37 6" fill="none" stroke="#14161a" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+
+        <article class="stop stop--left">
+          <span class="stop__node" aria-hidden="true"></span>
+          <div class="stop__body">
+            <p class="stop__when mono">Present</p>
+            <h3 class="stop__title">Independent Web Developer</h3>
+            <p class="stop__org">Open source &amp; freelance · India</p>
+            <p class="stop__sum">Building modern, responsive websites and AI-inspired productivity systems — premium SaaS-style interfaces with PWA support and performance optimisation baked in.</p>
+            <ul class="chips"><li class="chip">React</li><li class="chip">TypeScript</li><li class="chip">Tailwind CSS</li><li class="chip">Firebase</li></ul>
+          </div>
+        </article>
+
+        <article class="stop stop--right">
+          <span class="stop__node" aria-hidden="true"></span>
+          <div class="stop__body">
+            <p class="stop__when mono">2026</p>
+            <h3 class="stop__title">10 products, built in the open</h3>
+            <p class="stop__org">GitHub · @rupeshishi3-bot</p>
+            <p class="stop__sum">Designed, built and shipped PrintWise, ATMOS, ATS X-Ray, DocReady, ProjectFlows, 60Sec News, ProofStack, StackRadar, NEXUS and a typing platform — building in public on GitHub.</p>
+            <ul class="chips"><li class="chip">GitHub</li><li class="chip">Cloud Run</li><li class="chip">Cloudflare Workers</li><li class="chip">Vercel</li></ul>
+          </div>
+        </article>
+
+        <article class="stop stop--left">
+          <span class="stop__node" aria-hidden="true"></span>
+          <div class="stop__body">
+            <p class="stop__when mono">Education</p>
+            <h3 class="stop__title">Student · Web &amp; AI builder</h3>
+            <p class="stop__org">Maharashtra, India</p>
+            <p class="stop__sum">Studying while shipping real products — focused on technology, web development, AI systems and digital product building.</p>
+            <ul class="chips"><li class="chip">Web Development</li><li class="chip">AI Systems</li><li class="chip">Digital Products</li></ul>
+          </div>
+        </article>
+
+        <article class="stop stop--right">
+          <span class="stop__node" aria-hidden="true"></span>
+          <div class="stop__body">
+            <p class="stop__when mono">Foundation</p>
+            <h3 class="stop__title">MSCIT — basic computer course</h3>
+            <p class="stop__org">Completed</p>
+            <p class="stop__sum">Where the practical command of computers started — the first step before self-taught web development and AI-assisted engineering.</p>
+            <ul class="chips"><li class="chip">MSCIT</li><li class="chip">Computer Fundamentals</li></ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="skills" id="skills">
+        <div class="skills__box reveal">
+        <header class="skills__head">
+          <p class="label mono"><span class="label__station">Capabilities</span> Verified skills <span class="label__alt">no fake meters</span></p>
+          <h3 class="skills__title">What I bring on board.</h3>
+        </header>
+
+        <div class="skills__grid">
+          <article class="skill-card glass-dark">
+            <div class="skill-card__top"><span class="skill-card__num mono">01</span><h4>Frontend &amp; Interface</h4></div>
+            <ul class="skill-list">
+              <li><strong>HTML5 &amp; CSS3</strong><span>Semantic markup, Grid, Flexbox and advanced animation.</span></li>
+              <li><strong>JavaScript (ES6+)</strong><span>Async programming, DOM architecture and robust app logic.</span></li>
+              <li><strong>Responsive Design</strong><span>Fluid layouts for every screen and touch device.</span></li>
+              <li><strong>UI/UX &amp; Glassmorphism</strong><span>Design systems, dark modes and delightful micro-interactions.</span></li>
+            </ul>
+          </article>
+          <article class="skill-card glass-dark">
+            <div class="skill-card__top"><span class="skill-card__num mono">02</span><h4>AI &amp; Product</h4></div>
+            <ul class="skill-list">
+              <li><strong>AI Prompt Engineering</strong><span>Structured prompt pipelines, agents and LLM integration.</span></li>
+              <li><strong>AI Workflow Design</strong><span>Automating developer pipelines and intelligent content systems.</span></li>
+              <li><strong>SaaS &amp; PWA Products</strong><span>Auth-ready platforms, offline support and service workers.</span></li>
+              <li><strong>Productivity Systems</strong><span>Smart tools built around real, everyday workflows.</span></li>
+            </ul>
+          </article>
+          <article class="skill-card glass-dark">
+            <div class="skill-card__top"><span class="skill-card__num mono">03</span><h4>Architecture &amp; Tools</h4></div>
+            <ul class="skill-list">
+              <li><strong>Frontend Architecture</strong><span>Modular components, scalable state and clean codebases.</span></li>
+              <li><strong>Firebase</strong><span>Realtime data, authentication, Firestore rules and hosting.</span></li>
+              <li><strong>Git &amp; GitHub</strong><span>Branching workflows, CI/CD and GitHub Pages deployments.</span></li>
+              <li><strong>Edge &amp; Cloud</strong><span>Cloudflare Workers, Google Cloud Run and Vercel.</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <ul class="pills skills__pills" aria-label="Tools and technologies">
+          <li class="pill pill--dark">React 18</li><li class="pill pill--dark">TypeScript</li><li class="pill pill--dark">Tailwind CSS</li><li class="pill pill--dark">Vite</li><li class="pill pill--dark">Canvas</li><li class="pill pill--dark">Web Audio</li><li class="pill pill--dark">LocalStorage</li><li class="pill pill--dark">PDF parsing</li><li class="pill pill--dark">OCR</li><li class="pill pill--dark">Next.js</li><li class="pill pill--dark">Node.js</li><li class="pill pill--dark">Google AI Studio</li>
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== GROUND · 0 m · CONTACT & GAME ============================== -->
+    <section class="contact" id="contact" aria-labelledby="contactTitle">
+      <div class="clouds" data-clouds="contact" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="contact__top">
+        <p class="label mono contact__label"><span class="label__station">Ground</span> Contact <span class="label__alt">0 m · landed</span></p>
+        <div class="contact__head" id="contactHead">
+          <h2 class="contact__title" id="contactTitle">
+            <span class="contact__line" data-split data-text="Let's build"></span><br>
+            <span class="contact__line" data-split data-text="something real."></span><span class="cursor" aria-hidden="true"></span>
+          </h2>
+          <svg class="contact__underline" viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12C90 4 180 16 300 9s200-6 296 3" pathLength="1"/></svg>
+        </div>
+        <p class="contact__intro">Have a product concept, an MVP that needs building, or an AI-integrated web system to architect? Send a direct message or connect via GitHub and direct email.</p>
+
+        <div class="contact__mailrow">
+          <a class="contact__mail" id="contactMail" href="mailto:ishibhagwan@gmail.com">ishibhagwan@gmail.com</a>
+          <button class="contact__copy mono" id="copyEmail" type="button" data-email="ishibhagwan@gmail.com" aria-label="Copy email address ishibhagwan@gmail.com">Copy address</button>
+        </div>
+        <p class="contact__alt mono">Also on file: <a href="mailto:rupeshishi3@gmail.com">rupeshishi3@gmail.com</a> <span>· Git author email</span></p>
+
+        <div class="contact__links">
+          <a class="chip-link" href="https://github.com/rupeshishi3-bot" target="_blank" rel="noopener">GitHub Profile <span aria-hidden="true">↗</span></a>
+          <a class="chip-link" href="mailto:ishibhagwan@gmail.com">Email Rupesh <span aria-hidden="true">↗</span></a>
+          <a class="chip-link" href="resume.pdf" download="Rupesh-Ishi-Resume.pdf">Download Résumé <span aria-hidden="true">↓</span></a>
+          <a class="chip-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+
+      <div class="strip" id="strip">
+        <div class="landing" id="landing" aria-hidden="true">
+          <span class="landing__tag mono">Touchdown. Mug intact.</span>
+          <div class="landing__stage">
+            <svg class="landing__actor" id="landingActor" viewBox="-150 -300 380 480"></svg>
+            <span class="landing__shadow"></span>
+            <span class="landing__line"></span>
+            <span class="landing__ring"></span>
+            <span class="landing__puff landing__puff--l"></span>
+            <span class="landing__puff landing__puff--r"></span>
+          </div>
+        </div>
+
+        <div class="game" id="game">
+          <canvas class="game__canvas" id="gameCanvas" aria-label="Mini game: jump over bugs, coffee cups and cacti. Press space or tap to jump."></canvas>
+          <p class="game__hint mono" id="gameHint" aria-live="polite">Press Space or Tap to Play</p>
+          <p class="game__tag mono" aria-hidden="true"><i></i> Ground runner · 0 m</p>
+        </div>
+
+        <footer class="foot" id="foot">
+          <div class="foot__left">
+            <span class="foot__brand mono">&copy; 2026 Rupesh Bhagwan Ishi</span>
+            <span class="foot__note">Built with vanilla HTML, CSS &amp; JS — no frameworks, no backend.</span>
+          </div>
+          <div class="foot__links">
+            <a class="foot__link" href="https://github.com/rupeshishi3-bot" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="foot__link" href="mailto:ishibhagwan@gmail.com">Email <span aria-hidden="true">↗</span></a>
+            <a class="foot__link" href="resume.pdf" download="Rupesh-Ishi-Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+            <a class="foot__link foot__top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          </div>
+          <div class="foot__game mono">
+            <button class="foot__jump" id="gameJump" type="button" title="Jump (Space)">Jump</button>
+            <span class="foot__score-wrap"><span class="foot__score-label">Jump</span><b class="foot__score" id="gameScore">0</b></span>
+            <span class="foot__best" id="gameBest">Best 0</span>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- The falling character: drawn, posed and parachuted by js/actor.js -->
+  <div class="actor" id="actor" data-state="fall" aria-hidden="true">
+    <div class="actor__intro" id="actorIntro">
+      <div class="actor__wind" id="actorWind"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="actor__body" id="actorBody">
+        <svg class="actor__svg" id="actorSvg" viewBox="-180 -430 360 630" width="360" height="630"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:2rem;font-family:sans-serif;text-align:center">This portfolio is animated with JavaScript. Please enable it to see the full free-fall experience.</p></noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/covers.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/actor.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

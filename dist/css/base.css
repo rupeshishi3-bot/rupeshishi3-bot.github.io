@@ -20,7 +20,6 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --pad: clamp(20px, 6.4vw, 104px);
-  --k: 1;            /* character scale, set from JS */
   --spring: cubic-bezier(.2, 1.35, .4, 1);
   --out: cubic-bezier(.16, 1, .3, 1);
   --bounce: cubic-bezier(.2, 1.35, .4, 1);
@@ -134,7 +133,7 @@ ul, ol { padding: 0; list-style: none; }
    Sky — one fixed backdrop, five cross-fading temperatures
    ========================================================================== */
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #04122b; }
-.sky__layer { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+.sky__layer { position: absolute; inset: 0; opacity: 0; }
 .sky__layer--strato {
   opacity: 1;
   background:
@@ -173,7 +172,11 @@ ul, ol { padding: 0; list-style: none; }
   mix-blend-mode: screen;
 }
 .sky__stars {
-  position: absolute; inset: 0; opacity: 0; will-change: opacity; animation: twinkle 5s ease-in-out infinite alternate;
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+}
+.sky__stars::before {
+  content: ""; position: absolute; inset: 0;
+  animation: twinkle 5s ease-in-out infinite alternate;
   background-image:
     radial-gradient(1.5px 1.5px at 9% 16%, #fff 50%, transparent 51%),
     radial-gradient(1.2px 1.2px at 22% 8%, #fff 50%, transparent 51%),
@@ -196,7 +199,9 @@ ul, ol { padding: 0; list-style: none; }
     radial-gradient(1px 1px at 62% 63%, #fff 50%, transparent 51%),
     radial-gradient(1.2px 1.2px at 86% 59%, #dfe9ff 50%, transparent 51%);
 }
-@keyframes twinkle { from { filter: brightness(.72); } to { filter: brightness(1.25); } }
+.sky__stars.is-paused::before,
+.is-hidden .sky__stars::before { animation-play-state: paused; }
+@keyframes twinkle { from { opacity: .52; } to { opacity: 1; } }
 
 /* ==========================================================================
    Fixed HUD — brand / nav / live altitude badge
@@ -207,13 +212,12 @@ ul, ol { padding: 0; list-style: none; }
   display: flex; align-items: center; gap: 10px;
   padding: 7px 8px 7px 10px; border-radius: 999px;
   color: #f2f8ff;
-  background: rgba(5, 18, 44, .46);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  background: rgba(5, 18, 44, .64);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, .2);
   box-shadow: 0 18px 40px -22px rgba(0, 8, 26, .8), inset 0 1px 0 rgba(255, 255, 255, .18);
   transition: background .6s ease, border-color .6s ease, color .6s ease, box-shadow .6s ease;
-  will-change: transform, opacity;
 }
 .hud__brand {
   display: flex; align-items: center; gap: 9px; flex: none;
@@ -252,8 +256,8 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Light-sky HUD (mid descent) */
 body:not(.is-dark) .hud {
-  color: var(--navy); background: rgba(255, 255, 255, .6);
-  border-color: rgba(255, 255, 255, .85);
+  color: var(--navy); background: rgba(255, 255, 255, .78);
+  border-color: rgba(255, 255, 255, .88);
   box-shadow: 0 16px 36px -20px rgba(14, 40, 84, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 body:not(.is-dark) .hud__nav a:hover { background: rgba(255, 255, 255, .72); }
@@ -308,16 +312,15 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .title--ink { color: var(--ink); }
 
 .glass {
-  background: linear-gradient(150deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .38));
-  -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35);
+  background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .56));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, .82);
   box-shadow: 0 34px 70px -36px rgba(14, 40, 84, .55), 0 10px 24px -18px rgba(14, 40, 84, .32), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 .glass-dark {
-  background: linear-gradient(155deg, rgba(20, 30, 54, .72), rgba(34, 30, 56, .55));
-  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  background: linear-gradient(155deg, rgba(20, 30, 54, .78), rgba(34, 30, 56, .64));
   border: 1px solid rgba(255, 255, 255, .22);
-  box-shadow: 0 30px 60px -30px rgba(44, 24, 24, .55), inset 0 1px 0 rgba(255, 255, 255, .16);
+  box-shadow: 0 24px 48px -28px rgba(44, 24, 24, .5), inset 0 1px 0 rgba(255, 255, 255, .16);
 }
 
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
@@ -355,14 +358,14 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 @keyframes ch-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Word-by-word reading reveal (About lead) */
-.rw { display: inline-block; opacity: .2; transition: opacity .25s linear; will-change: opacity; }
+.rw { display: inline-block; opacity: .2; transition: opacity .25s linear; }
 
 /* Clouds (images generated procedurally in sky.js) */
 .clouds { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .clouds--front { z-index: 6; }
 .cloud {
   position: absolute; display: block; aspect-ratio: 2 / 1;
-  background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity;
+  background-size: 100% 100%; background-repeat: no-repeat; will-change: transform;
 }
 
 /* Toast */

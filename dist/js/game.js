@@ -32,7 +32,7 @@
     t: 0, active: false, mode: 'demo', speed: 170, score: 0, best: 0,
     worldX: 0, spawnDist: 220, obstacles: [], particles: [],
     crashAt: 0, crashRot: 0, shake: 0, lastScoreShown: -1, lastBestShown: -1,
-    player: { y: 0, vy: 0, onGround: true }
+    lastRunState: '', player: { y: 0, vy: 0, onGround: true }
   };
 
   try { G.best = Math.max(0, parseInt(localStorage.getItem(KEY), 10) || 0); } catch (e) { G.best = 0; }
@@ -152,7 +152,6 @@
       G.speed += (target - G.speed) * Math.min(1, dt * 1.6);
     }
 
-    G.speed += 0; // (kept explicit: speed is always driven above)
     const step = G.speed * dt;
     G.worldX += step;
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
@@ -234,29 +233,57 @@
   }
 
   // ------------------------------------------------------------------ drawing
-  function drawSky() {
-    const W = G.W, H = G.H, gcol = G.groundY;
-    const sky = ctx.createLinearGradient(0, 0, 0, gcol);
-    sky.addColorStop(0, '#27356f');
-    sky.addColorStop(0.36, '#6f4a8f');
-    sky.addColorStop(0.64, '#d8607a');
-    sky.addColorStop(0.86, '#ff9e66');
-    sky.addColorStop(1, '#ffd9a3');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, gcol + 1);
+  let bgCanvas = null, bgCtx = null, vignetteGrad = null;
 
-    // sun + halo
-    const sx = W * 0.72, sy = gcol - 34, sr = Math.max(26, H * 0.13);
-    const halo = ctx.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 4.2);
-    halo.addColorStop(0, 'rgba(255,232,180,.62)');
-    halo.addColorStop(0.35, 'rgba(255,170,110,.26)');
-    halo.addColorStop(1, 'rgba(255,150,100,0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(sx - sr * 4.2, Math.max(0, sy - sr * 4.2), sr * 8.4, sr * 4.2 + sy);
-    ctx.fillStyle = '#ffe9bd';
-    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.4)';
-    ctx.beginPath(); ctx.arc(sx - sr * 0.28, sy - sr * 0.28, sr * 0.55, 0, Math.PI * 2); ctx.fill();
+  function rebuildStaticBg() {
+    const W = G.W, H = G.H, gy = G.groundY, dpr = G.dpr;
+    if (!bgCanvas) {
+      bgCanvas = document.createElement('canvas');
+      bgCtx = bgCanvas.getContext('2d');
+    }
+    bgCanvas.width = Math.round(W * dpr);
+    bgCanvas.height = Math.round(H * dpr);
+    if (bgCtx) {
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // static sky gradient
+      const sky = bgCtx.createLinearGradient(0, 0, 0, gy);
+      sky.addColorStop(0, '#27356f');
+      sky.addColorStop(0.36, '#6f4a8f');
+      sky.addColorStop(0.64, '#d8607a');
+      sky.addColorStop(0.86, '#ff9e66');
+      sky.addColorStop(1, '#ffd9a3');
+      bgCtx.fillStyle = sky;
+      bgCtx.fillRect(0, 0, W, gy + 1);
+
+      // sun + halo
+      const sx = W * 0.72, sy = gy - 34, sr = Math.max(26, H * 0.13);
+      const halo = bgCtx.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 4.2);
+      halo.addColorStop(0, 'rgba(255,232,180,.62)');
+      halo.addColorStop(0.35, 'rgba(255,170,110,.26)');
+      halo.addColorStop(1, 'rgba(255,150,100,0)');
+      bgCtx.fillStyle = halo;
+      bgCtx.fillRect(sx - sr * 4.2, Math.max(0, sy - sr * 4.2), sr * 8.4, sr * 4.2 + sy);
+      bgCtx.fillStyle = '#ffe9bd';
+      bgCtx.beginPath(); bgCtx.arc(sx, sy, sr, 0, Math.PI * 2); bgCtx.fill();
+      bgCtx.fillStyle = 'rgba(255,255,255,.4)';
+      bgCtx.beginPath(); bgCtx.arc(sx - sr * 0.28, sy - sr * 0.28, sr * 0.55, 0, Math.PI * 2); bgCtx.fill();
+
+      // static ground gradient + horizon edge
+      const g = bgCtx.createLinearGradient(0, gy, 0, H);
+      g.addColorStop(0, '#262b45');
+      g.addColorStop(1, '#12141f');
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, gy, W, H - gy);
+      bgCtx.fillStyle = '#ffe4b5';
+      bgCtx.fillRect(0, gy, W, 2.5);
+    }
+    vignetteGrad = ctx.createLinearGradient(0, H - 34, 0, H);
+    vignetteGrad.addColorStop(0, 'rgba(6,8,18,0)');
+    vignetteGrad.addColorStop(1, 'rgba(6,8,18,.55)');
+  }
+
+  function drawSky() {
+    const W = G.W, gcol = G.groundY;
 
     // drifting soft clouds
     for (let i = 0; i < 3; i++) {
@@ -299,15 +326,7 @@
 
   function drawGround() {
     const W = G.W, H = G.H, gy = G.groundY;
-    const g = ctx.createLinearGradient(0, gy, 0, H);
-    g.addColorStop(0, '#262b45');
-    g.addColorStop(1, '#12141f');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, gy, W, H - gy);
-
-    // horizon edge + lane dashes
-    ctx.fillStyle = '#ffe4b5';
-    ctx.fillRect(0, gy, W, 2.5);
+    // lane dashes
     ctx.fillStyle = 'rgba(255,207,63,.82)';
     const dashY = gy + Math.min(18, (H - gy) * 0.36);
     const off = G.worldX % 68;
@@ -479,14 +498,19 @@
     runnerWrap.style.transform =
       'translate3d(' + G.cx.toFixed(2) + 'px,' + (feetY + 1).toFixed(2) + 'px,0) rotate(' + deg.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
 
-    const running = p.onGround && G.mode !== 'crash' && G.speed > 20;
-    runnerWrap.classList.toggle('is-running', running);
-    runnerWrap.classList.toggle('is-air', !p.onGround && G.mode !== 'crash');
-    runnerWrap.classList.toggle('is-crash', G.mode === 'crash');
+    const runState = G.mode === 'crash' ? 'crash'
+      : !p.onGround ? 'air'
+      : G.speed > 20 ? 'running' : 'idle';
+    if (runState !== G.lastRunState) {
+      G.lastRunState = runState;
+      runnerWrap.classList.toggle('is-running', runState === 'running');
+      runnerWrap.classList.toggle('is-air', runState === 'air');
+      runnerWrap.classList.toggle('is-crash', runState === 'crash');
+    }
   }
 
   function draw() {
-    const W = G.W, H = G.H, gy = G.groundY;
+    const W = G.W, H = G.H;
     ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
@@ -496,6 +520,7 @@
       ctx.translate(Math.sin(G.t * 90) * k, Math.cos(G.t * 70) * k * 0.6);
     }
 
+    if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
     drawSky();
     drawGround();
 
@@ -519,12 +544,11 @@
     }
     ctx.globalAlpha = 1;
 
-    // vignette
-    const vg = ctx.createLinearGradient(0, H - 34, 0, H);
-    vg.addColorStop(0, 'rgba(6,8,18,0)');
-    vg.addColorStop(1, 'rgba(6,8,18,.55)');
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, H - 34, W, 34);
+    // cached vignette
+    if (vignetteGrad) {
+      ctx.fillStyle = vignetteGrad;
+      ctx.fillRect(0, H - 34, W, 34);
+    }
 
     ctx.restore();
   }
@@ -541,18 +565,37 @@
     G.groundY = H - Math.round(clamp(H * 0.21, 42, 58));
     G.px = W < 420 ? 3 : Math.max(3, Math.min(5, Math.round(H / 60)));
     G.cx = Math.round(clamp(W * 0.14, 56, 150));
-    if (G.obstacles.length === 0) draw();
+    rebuildStaticBg();
+    if (!G.active || G.obstacles.length === 0) draw();
   }
 
   let rafId = 0, last = 0;
-  function loop(now) {
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    last = 0;
+  }
+
+  function startLoop() {
+    if (rafId || !G.active || document.hidden) return;
+    last = 0;
     rafId = requestAnimationFrame(loop);
-    if (!G.active) { last = now; return; }
+  }
+
+  function loop(now) {
+    if (!G.active || document.hidden) {
+      rafId = 0;
+      last = 0;
+      return;
+    }
     if (!last) last = now;
     const dt = Math.min(0.034, (now - last) / 1000);
     last = now;
     update(dt);
     draw();
+    rafId = requestAnimationFrame(loop);
   }
 
   // ------------------------------------------------------------------ input
@@ -578,21 +621,25 @@
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        G.active = en.isIntersecting;
-        if (G.active) last = 0;
-      });
-    }, { threshold: 0.12 });
+      for (let i = 0; i < entries.length; i++) {
+        G.active = entries[i].isIntersecting;
+        if (G.active) startLoop();
+        else stopLoop();
+      }
+    }, { rootMargin: '220px 0px', threshold: 0.01 });
     io.observe(wrap);
   } else {
     G.active = true;
+    startLoop();
   }
 
-  document.addEventListener('visibilitychange', () => { last = 0; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else if (G.active) startLoop();
+  });
 
   resetRun('demo', 170);
   resize();
-  if (!rafId) rafId = requestAnimationFrame(loop);
 
   window.Game = { resize: resize, press: press, state: G };
 })();

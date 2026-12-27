@@ -9,7 +9,7 @@
   position: fixed; left: 0; top: 0; width: 0; height: 0;
   z-index: 45;                 /* floats above clouds (5), cards (20); below HUD (50) */
   pointer-events: none;        /* every link/button underneath stays clickable */
-  will-change: transform, opacity;
+  will-change: transform;
   transition: opacity .28s ease;
 }
 .actor__intro { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
@@ -30,8 +30,9 @@
   position: absolute; display: block; width: 2px; border-radius: 99px;
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .85) 55%, rgba(255, 255, 255, 0));
   animation: wind-up .72s linear infinite;
-  will-change: transform, opacity;
 }
+.actor__wind.is-paused i,
+.is-hidden .actor__wind i { animation-play-state: paused; }
 .actor__wind i:nth-child(1) { left: -42px; top: -58px; height: 46px; animation-delay: -.12s; opacity: .6; }
 .actor__wind i:nth-child(2) { left: -30px; top: 8px; height: 36px; animation-delay: -.42s; opacity: .5; }
 .actor__wind i:nth-child(3) { left: -14px; top: -76px; height: 54px; animation-delay: -.58s; opacity: .48; }
@@ -54,20 +55,20 @@
 .actor__svg .steam--2, .landing__actor .steam--2, .game__runner-svg .steam--2 { animation-delay: -.65s; stroke: rgba(255, 255, 255, .6); }
 .actor__svg .steam--3, .landing__actor .steam--3, .game__runner-svg .steam--3 { animation-delay: -1.25s; stroke: rgba(255, 255, 255, .45); }
 @keyframes steam-rise {
-  0% { opacity: 0; transform: translateY(4px); }
+  0% { opacity: 0; transform: translate3d(0, 4px, 0); }
   35% { opacity: .9; }
-  100% { opacity: 0; transform: translate(2px, -10px); }
+  100% { opacity: 0; transform: translate3d(2px, -10px, 0); }
 }
 
 /* Scarf + leg rigs */
 .actor__svg .scarf-tail, .landing__actor .scarf-tail, .game__runner-svg .scarf-tail {
-  transform-box: fill-box; transform-origin: 96% 50%; will-change: transform;
+  transform-box: fill-box; transform-origin: 96% 50%;
 }
 .actor__svg .leg, .game__runner-svg .leg, .landing__actor .leg {
-  transform-box: fill-box; transform-origin: 50% 0%; will-change: transform;
+  transform-box: fill-box; transform-origin: 50% 0%;
 }
 .actor__svg .arm, .game__runner-svg .arm, .landing__actor .arm {
-  transform-box: fill-box; transform-origin: 50% 50%; will-change: transform;
+  transform-box: fill-box; transform-origin: 50% 50%;
 }
 
 /* Free-fall pose: spread limbs with subtle air-balance micro-movements,
@@ -163,6 +164,12 @@
 
 /* When the landing strip takes over the falling actor steps out of the way (JS toggles) */
 .actor.is-gone { opacity: 0; }
+
+.is-hidden .actor__svg .steam, .is-hidden .landing__actor .steam, .is-hidden .game__runner-svg .steam,
+.is-hidden .scarf-tail, .is-hidden .actor__svg .leg, .is-hidden .game__runner-svg .leg,
+.is-hidden .actor__svg .arm, .is-hidden .game__runner-svg .arm, .is-hidden .game__runner-svg {
+  animation-play-state: paused;
+}
 
 @media (max-width: 720px) {
   .actor { --aw: 72px; --ah: 84px; }

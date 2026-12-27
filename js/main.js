@@ -24,17 +24,18 @@
   const DEPLOY_ALT = CFG.deployAltitude || 1450;
 
   const S = {
-    t: 0, sy: window.scrollY || 0, v: 0, alt: START_ALT, pa: 0,
+    t: 0, sy: window.scrollY || 0, targetY: window.scrollY || 0, v: 0, alt: START_ALT, pa: 0,
     px: -9999, py: -9999,
     ax: 0, ay: 0, ar: 0, as: 1, aInit: false,
     bob: 0, bobV: 0,
-    chute: 0, chuteV: 0, pend: 0, pendV: 0, landed: false, docked: false, gone: false, landedAt: -1
+    chute: 0, chuteV: 0, pend: 0, pendV: 0, landed: false, docked: false, gone: false, landedAt: -1,
+    isDark: null, windPaused: null, starsPaused: null, lastAltScenery: -1, lastRailP: -1, lastSyScroll: -1
   };
 
   // cached measurements
   const M = {
-    vw: 0, vh: 0, maxY: 1, secs: [], knots: [], way: [],
-    clouds: [], stickers: [], rw: [], heroText: null, heroLetters: [],
+    vw: 0, vh: 0, maxY: 1, landingTop: 0, gameTop: 0, secs: [], knots: [], way: [],
+    clouds: [], stickers: [], rw: [], heroText: null, heroLetters: [], heroResting: true,
     route: null, introRunning: false, introStart: 0
   };
 
@@ -51,7 +52,6 @@
   };
 
   let art = null; // { chute, body } from ActorArt (sky character)
-  let landArt = null; // the same character, posed on the landing stage at 0 m
 
   // =========================================================================
   // 1. Text splitting
@@ -150,6 +150,7 @@
   // 3. Work filters
   // =========================================================================
   let measureQueued = false;
+  let resizeTimer = 0;
   function scheduleMeasure() {
     if (measureQueued) return;
     measureQueued = true;
@@ -158,6 +159,10 @@
       measure();
       if (window.Game && window.Game.resize) window.Game.resize();
     });
+  }
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(scheduleMeasure, 150);
   }
 
   function initFilters() {
@@ -282,7 +287,13 @@
     const sy = window.scrollY || 0;
     M.vw = vw; M.vh = vh;
     M.maxY = Math.max(1, document.documentElement.scrollHeight - vh);
+    S.targetY = sy;
+    S.lastAltScenery = -1;
+    S.lastRailP = -1;
+    S.lastSyScroll = -1;
     const absTop = (node) => node.getBoundingClientRect().top + sy;
+    M.landingTop = el.landing ? absTop(el.landing) : 0;
+    M.gameTop = el.game ? absTop(el.game) : 0;
 
     // sections
     M.secs = ['hero', 'about', 'work', 'experience', 'contact'].map((name) => {
@@ -449,6 +460,7 @@
         }
       }
       M.route = R;
+      R.lastP = -1;
     }
   }
 
@@ -474,35 +486,53 @@
     const railP = clamp((START_ALT - alt) / START_ALT, 0, 1);
     S.pa = clamp(S.sy / M.maxY, 0, 1);
 
-    // sky layers
-    const high = rampDown(3350, 2750, alt);
-    const bright = rampDown(2850, 2250, alt);
-    const sunset = rampDown(1700, 950, alt);
-    const dusk = rampDown(520, 130, alt);
-    const topStars = smooth(3350, 3680, alt);
+    if (alt !== S.lastAltScenery) {
+      S.lastAltScenery = alt;
+      // sky layers
+      const high = rampDown(3350, 2750, alt);
+      const bright = rampDown(2850, 2250, alt);
+      const sunset = rampDown(1700, 950, alt);
+      const dusk = rampDown(520, 130, alt);
+      const topStars = smooth(3350, 3680, alt);
+      const starsOp = clamp(Math.max(topStars * 0.5, dusk), 0, 1);
 
-    if (el.skyHigh) el.skyHigh.style.opacity = high.toFixed(3);
-    if (el.skyBright) el.skyBright.style.opacity = bright.toFixed(3);
-    if (el.skySunset) el.skySunset.style.opacity = sunset.toFixed(3);
-    if (el.skyDusk) el.skyDusk.style.opacity = dusk.toFixed(3);
-    if (el.skyHorizon) el.skyHorizon.style.opacity = clamp(sunset * 0.9 * (1 - dusk * 0.55) + dusk * 0.22, 0, 1).toFixed(3);
-    if (el.skySun) {
-      el.skySun.style.opacity = (clamp(sunset * 1.1, 0, 1) * (1 - dusk * 0.9)).toFixed(3);
-      const sunY = lerp(94, 9, smooth(330, 1500, alt));
-      el.skySun.style.transform = 'translate3d(0,' + sunY.toFixed(2) + 'vh,0)';
+      if (el.skyHigh) el.skyHigh.style.opacity = high.toFixed(3);
+      if (el.skyBright) el.skyBright.style.opacity = bright.toFixed(3);
+      if (el.skySunset) el.skySunset.style.opacity = sunset.toFixed(3);
+      if (el.skyDusk) el.skyDusk.style.opacity = dusk.toFixed(3);
+      if (el.skyHorizon) el.skyHorizon.style.opacity = clamp(sunset * 0.9 * (1 - dusk * 0.55) + dusk * 0.22, 0, 1).toFixed(3);
+      if (el.skySun) {
+        el.skySun.style.opacity = (clamp(sunset * 1.1, 0, 1) * (1 - dusk * 0.9)).toFixed(3);
+        const sunY = lerp(94, 9, smooth(330, 1500, alt));
+        el.skySun.style.transform = 'translate3d(0,' + sunY.toFixed(2) + 'vh,0)';
+      }
+      if (el.skyStars) {
+        el.skyStars.style.opacity = starsOp.toFixed(3);
+        const starsPaused = starsOp <= 0.001;
+        if (starsPaused !== S.starsPaused) {
+          S.starsPaused = starsPaused;
+          el.skyStars.classList.toggle('is-paused', starsPaused);
+        }
+      }
+
+      const isDark = alt > 2540 || alt < 560;
+      if (isDark !== S.isDark) {
+        S.isDark = isDark;
+        body.classList.toggle('is-dark', isDark);
+      }
+
+      // HUD badge + rail
+      const altTxt = fmt(alt) + ' m';
+      if (altTxt !== lastAltTxt) {
+        lastAltTxt = altTxt;
+        if (el.altBadgeVal) el.altBadgeVal.textContent = altTxt;
+        if (el.altBadge) el.altBadge.setAttribute('aria-label', 'Altitude: ' + altTxt);
+      }
+      if (el.altRail && Math.abs(railP - S.lastRailP) > 1e-4) {
+        S.lastRailP = railP;
+        el.altRail.style.setProperty('--p', railP.toFixed(4));
+      }
     }
-    if (el.skyStars) el.skyStars.style.opacity = clamp(Math.max(topStars * 0.5, dusk), 0, 1).toFixed(3);
-
-    body.classList.toggle('is-dark', alt > 2540 || alt < 560);
-
-    // HUD badge + rail
-    const altTxt = fmt(alt) + ' m';
-    if (altTxt !== lastAltTxt) {
-      lastAltTxt = altTxt;
-      if (el.altBadgeVal) el.altBadgeVal.textContent = altTxt;
-      if (el.altBadge) el.altBadge.setAttribute('aria-label', 'Altitude: ' + altTxt);
-    }
-    if (el.altRail) el.altRail.style.setProperty('--p', railP.toFixed(4));
 
     // clouds drift + parallax
     const mid = S.sy + M.vh * 0.5;
@@ -514,20 +544,23 @@
       c.el.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
     }
 
-    // about stickers
-    for (let i = 0; i < M.stickers.length; i++) {
-      const s = M.stickers[i];
-      const sy = clamp((mid - s.center) * s.sp, -70, 70);
-      s.el.style.setProperty('--sy', sy.toFixed(1) + 'px');
-    }
+    if (S.sy !== S.lastSyScroll) {
+      S.lastSyScroll = S.sy;
+      // about stickers
+      for (let i = 0; i < M.stickers.length; i++) {
+        const s = M.stickers[i];
+        const sy = clamp((mid - s.center) * s.sp, -70, 70);
+        s.el.style.setProperty('--sy', sy.toFixed(1) + 'px');
+      }
 
-    // word-by-word lead reveal
-    for (let i = 0; i < M.rw.length; i++) {
-      const w = M.rw[i];
-      if (Math.abs(w.top - mid) > M.vh * 1.6) continue;
-      const t = clamp((S.sy + M.vh * 0.84 - w.top - i * 2.5) / 96, 0, 1);
-      const o = Math.round(lerp(0.2, 1, t) * 100) / 100;
-      if (o !== w.o) { w.o = o; w.el.style.opacity = o; }
+      // word-by-word lead reveal
+      for (let i = 0; i < M.rw.length; i++) {
+        const w = M.rw[i];
+        if (Math.abs(w.top - mid) > M.vh * 1.6) continue;
+        const t = clamp((S.sy + M.vh * 0.84 - w.top - i * 2.5) / 96, 0, 1);
+        const o = Math.round(lerp(0.2, 1, t) * 100) / 100;
+        if (o !== w.o) { w.o = o; w.el.style.opacity = o; }
+      }
     }
   }
 
@@ -535,6 +568,8 @@
     const R = M.route;
     if (!R) return;
     const p = clamp((S.sy + M.vh * 0.78 - R.top) / (R.h + M.vh * 0.33), 0, 1);
+    if (Math.abs(p - R.lastP) < 1e-5) return;
+    R.lastP = p;
     for (let i = 0; i < R.stops.length; i++) {
       const st = R.stops[i];
       const on = p >= st.th;
@@ -550,9 +585,7 @@
       const pt2 = R.path.getPointAtLength(clamp(p * R.len + 10, 0, R.len));
       const pt1 = R.path.getPointAtLength(clamp(p * R.len - 10, 0, R.len));
       const ang = Math.atan2(pt2.y - pt1.y, pt2.x - pt1.x) * 180 / Math.PI;
-      R.plane.style.left = pt.x.toFixed(1) + 'px';
-      R.plane.style.top = pt.y.toFixed(1) + 'px';
-      R.plane.style.transform = 'translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg)';
+      R.plane.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0) translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg)';
       R.plane.style.opacity = String(clamp(Math.min(p * 24, (1 - p) * 24), 0, 1));
     }
   }
@@ -562,12 +595,14 @@
   // =========================================================================
   function frameHeroLetters(dt) {
     if (REDUCED || !M.heroText || !M.heroLetters.length) return;
+    if (S.sy > M.vh * 1.4 && M.heroResting) return;
     const HT = M.heroText;
     const R = 150;
+    let anyMoved = false;
     for (let i = 0; i < M.heroLetters.length; i++) {
       const L = M.heroLetters[i];
       let fx = 0, fy = 0;
-      if (S.px > -5000) {
+      if (S.px > -5000 && S.sy <= M.vh * 1.4) {
         const cx = HT.left + L.bx + L.w / 2;
         const cy = HT.top + L.by + L.h / 2 - S.sy;
         const dx = cx - S.px, dy = cy - S.py;
@@ -587,8 +622,10 @@
         continue;
       }
       L.moved = true;
+      anyMoved = true;
       L.el.style.transform = 'translate3d(' + L.x.toFixed(2) + 'px,' + L.y.toFixed(2) + 'px,0)';
     }
+    M.heroResting = !anyMoved;
   }
 
   // =========================================================================
@@ -704,8 +741,27 @@
 
     // Hand-off: the fixed rider fades once it has settled on the landing pad.
     const gone = S.landed || (REDUCED && alt <= 1.5);
+    const wasGone = S.gone;
+    if (el.actor && gone !== wasGone) {
+      S.gone = gone;
+      el.actor.classList.toggle('is-gone', gone);
+    }
+
+    // Wind streaks: always active during high-altitude free-fall, boosted by scroll speed.
+    if (el.actorWind) {
+      const speedK = clamp(0.55 + Math.abs(S.v) / 2600, 0.55, 1);
+      const windOp = (REDUCED || gone) ? 0 : (1 - openK) * (freefall ? speedK : 0.16) * (1 - touch);
+      const windPaused = windOp <= 0.001;
+      if (windPaused !== S.windPaused) {
+        S.windPaused = windPaused;
+        el.actorWind.classList.toggle('is-paused', windPaused);
+      }
+      el.actorWind.style.opacity = windOp.toFixed(3);
+    }
+
+    if (gone && wasGone && wantChute === 0 && alt <= 0) return;
+
     if (el.actor) {
-      if (gone !== S.gone) { S.gone = gone; el.actor.classList.toggle('is-gone', gone); }
       if (el.actor.dataset.state !== state) el.actor.dataset.state = state;
       el.actor.style.transform =
         'translate3d(' + S.ax.toFixed(2) + 'px,' + drawAy.toFixed(2) + 'px,0) rotate(' + S.ar.toFixed(2) + 'deg) scale(' + S.as.toFixed(4) + ')';
@@ -724,13 +780,6 @@
       const tilt = REDUCED ? 0 : openK > 0.45 ? Math.sin(S.t * 1.15 + 0.6) * 1.1 : Math.sin(S.t * 1.8) * 1.2;
       art.body.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ') rotate(' + tilt.toFixed(2) + ' 0 -8)');
     }
-
-    // Wind streaks: always active during high-altitude free-fall, boosted by scroll speed.
-    if (el.actorWind) {
-      const speedK = clamp(0.55 + Math.abs(S.v) / 2600, 0.55, 1);
-      const windOp = REDUCED ? 0 : (1 - openK) * (freefall ? speedK : 0.16) * (1 - touch);
-      el.actorWind.style.opacity = windOp.toFixed(3);
-    }
   }
 
   // =========================================================================
@@ -738,14 +787,14 @@
   // =========================================================================
   function frameLanding() {
     if (!el.landing) return;
-    const r = el.landing.getBoundingClientRect();
+    const rTop = M.landingTop - S.sy;
     const alt = S.alt;
     // Touchdown at 0 m: wait until the gliding rider has actually settled on
     // the pad (within a few px), then the landing stage takes over.
     const spot = M.landingSpot || { x: M.vw / 2, y: 0 };
     const spotDist = Math.hypot(S.ax - spot.x, S.ay - (spot.y - S.sy));
     const settled = REDUCED || spotDist < 14;
-    const landed = alt <= 2 && (r.top < M.vh * 0.98 || alt <= 0.5) && settled;
+    const landed = alt <= 2 && (rTop < M.vh * 0.98 || alt <= 0.5) && settled;
     if (landed !== S.landed) {
       S.landed = landed;
       S.landedAt = landed ? S.t : -1;
@@ -754,10 +803,10 @@
     // Seamless dock: after the touchdown beat (or once the runner track
     // scrolls in), the landing character hands off to the mini-game runner.
     if (el.game) {
-      const gr = el.game.getBoundingClientRect();
+      const grTop = M.gameTop - S.sy;
       // Hold the "Touchdown. Mug intact." beat for a moment before the
       // landing character hands off to the runner inside the mini-game.
-      const docked = gr.top < M.vh * 0.84 && S.landed && (S.t - S.landedAt > 1.0);
+      const docked = grTop < M.vh * 0.84 && S.landed && (S.t - S.landedAt > 1.0);
       if (docked !== S.docked) {
         S.docked = docked;
         el.landing.classList.toggle('is-docked', docked);
@@ -793,8 +842,14 @@
   }
 
   let lastNow = 0;
+  let mainRaf = 0;
   function tick(now) {
-    requestAnimationFrame(tick);
+    if (document.hidden) {
+      mainRaf = 0;
+      lastNow = 0;
+      return;
+    }
+    mainRaf = requestAnimationFrame(tick);
     if (!lastNow) lastNow = now;
     let dt = (now - lastNow) / 1000;
     lastNow = now;
@@ -804,7 +859,7 @@
 
     frameIntro(now);
 
-    const target = window.scrollY || window.pageYOffset || 0;
+    const target = S.targetY;
     const prev = S.sy;
     if (REDUCED) {
       S.sy = target;
@@ -839,7 +894,7 @@
 
     if (window.ActorArt && el.actorSvg) art = window.ActorArt.build(el.actorSvg, { uid: 'sky' });
     if (window.ActorArt && el.landingActor) {
-      landArt = window.ActorArt.build(el.landingActor, { uid: 'land', noChute: true, viewBox: '-58 -70 116 132' });
+      window.ActorArt.build(el.landingActor, { uid: 'land', noChute: true, viewBox: '-58 -70 116 132' });
     }
 
     // pointer for hero letters
@@ -848,12 +903,28 @@
       document.addEventListener('pointerleave', () => { S.px = -9999; S.py = -9999; });
     }
 
-    // measure now, after fonts load, and on resize
+    window.addEventListener('scroll', () => {
+      S.targetY = window.scrollY || window.pageYOffset || 0;
+    }, { passive: true });
+
+    // measure now, after fonts load, and on debounced resize
     measure();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMeasure);
     window.addEventListener('load', scheduleMeasure);
-    window.addEventListener('resize', scheduleMeasure);
-    window.addEventListener('orientationchange', scheduleMeasure);
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      const hidden = document.hidden;
+      root.classList.toggle('is-hidden', hidden);
+      if (hidden) {
+        if (mainRaf) { cancelAnimationFrame(mainRaf); mainRaf = 0; }
+        lastNow = 0;
+      } else if (!mainRaf) {
+        lastNow = 0;
+        mainRaf = requestAnimationFrame(tick);
+      }
+    });
 
     // skip the opening sequence as soon as the visitor interacts
     const skip = () => { if (M.introRunning) endIntro(); };
@@ -861,6 +932,7 @@
 
     // hero letters start at real position even when the page opens mid-scroll
     S.sy = window.scrollY || 0;
+    S.targetY = S.sy;
     S.alt = altitudeAt(S.sy);
 
     // first paint, then intro
@@ -870,7 +942,7 @@
       measure();
       startIntro();
     });
-    requestAnimationFrame(tick);
+    if (!document.hidden) mainRaf = requestAnimationFrame(tick);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
